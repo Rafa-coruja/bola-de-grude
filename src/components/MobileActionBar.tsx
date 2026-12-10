@@ -13,7 +13,7 @@ export function MobileActionBar() {
           href={storeConfig.menuDoDiaUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#0a5f6c] px-4 py-3 text-xs font-bold text-white shadow-sm transition-colors active:bg-[#074953]"
+          className="btn-dynamic btn-sheen inline-flex items-center justify-center gap-1.5 rounded-full bg-[#0a5f6c] px-4 py-3 text-xs font-bold text-white shadow-sm active:bg-[#074953]"
         >
           <span>Cardápio do Dia</span>
           <ExternalLink className="h-3.5 w-3.5" />
@@ -21,7 +21,7 @@ export function MobileActionBar() {
 
         <a
           href="#encomendas"
-          className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#0a5f6c]/25 bg-white px-4 py-3 text-xs font-bold text-[#2c1e16] transition-colors active:bg-[#f4efe8]"
+          className="btn-dynamic inline-flex items-center justify-center gap-1.5 rounded-full border border-[#0a5f6c]/25 bg-white px-4 py-3 text-xs font-bold text-[#2c1e16] active:bg-[#f4efe8]"
         >
           <ShoppingBag className="h-3.5 w-3.5 text-[#0a5f6c]" />
           <span>Encomendar</span>
