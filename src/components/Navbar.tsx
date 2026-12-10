@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { ExternalLink, ShoppingBag } from 'lucide-react';
-import { storeConfig } from '../config/storeConfig';
+import { useSiteContent } from '../context/SiteContentContext';
 
 export function Navbar() {
+  const { content } = useSiteContent();
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -25,11 +26,11 @@ export function Navbar() {
         <a
           href="#inicio"
           className="group flex items-center gap-2.5 focus:outline-none"
-          aria-label="Bola de Grude Doceria e Café — Início"
+          aria-label={`${content.store.storeName} — Início`}
         >
           <img
             src={scrolled ? '/images/brand/logo-marrom.png' : '/images/brand/logo-claro.png'}
-            alt="Bola de Grude Doceria e Café"
+            alt={content.store.storeName}
             className="h-9 w-auto object-contain transition-transform duration-300 group-hover:scale-105 sm:h-10"
           />
         </a>
@@ -58,7 +59,7 @@ export function Navbar() {
         {/* Ações rápidas */}
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <a
-            href={storeConfig.menuDoDiaUrl}
+            href={content.store.menuDoDiaUrl}
             target="_blank"
             rel="noopener noreferrer"
             className={`btn-dynamic group inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-xs font-semibold sm:px-4 sm:text-sm ${
