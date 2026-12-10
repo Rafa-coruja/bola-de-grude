@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { ArrowDownRight, Clock, ExternalLink, MapPin, Sparkles } from 'lucide-react';
+import { ArrowDownRight, ChevronDown, Clock, ExternalLink, MapPin, Sparkles } from 'lucide-react';
 import { storeConfig } from '../config/storeConfig';
 import { getStoreOpenStatus } from '../utils/formatters';
 
@@ -9,128 +9,137 @@ export function HeroSection() {
   return (
     <section
       id="inicio"
-      className="relative overflow-hidden bg-[#0a5f6c] pt-24 pb-16 text-white sm:pt-32 sm:pb-24 lg:pt-36 lg:pb-28"
+      className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden bg-[#074953] text-white"
     >
-      {/* Textura orgânica muito sutil no fundo */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-20"
-        style={{
-          backgroundImage:
-            'radial-gradient(circle at 12% 20%, rgba(197, 155, 39, 0.28) 0%, transparent 45%), radial-gradient(circle at 85% 75%, rgba(250, 248, 245, 0.16) 0%, transparent 42%)',
-        }}
-      />
+      {/* Imagem ocupando 100% da tela na abertura com movimento Ken Burns suave */}
+      <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
+        <img
+          src="/images/hero/abertura-grand-gateau.jpg"
+          alt="Grand Gateau artesanal da Bola de Grude Doceria e Café com calda quente de chocolate e morangos frescos"
+          className="animate-hero-kenburns h-full w-full object-cover object-[56%_center] sm:object-center"
+          loading="eager"
+          fetchPriority="high"
+        />
 
-      <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* Coluna Editorial Esquerda */}
-          <div className="lg:col-span-7">
-            {/* Indicador discreto de status e horário */}
-            <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-white/18 bg-white/10 px-3.5 py-1.5 text-xs text-white/95 backdrop-blur-sm">
-              <span className="relative flex h-2 w-2">
-                <span
-                  className={`absolute inline-flex h-full w-full rounded-full opacity-75 ${
-                    status.isOpen ? 'animate-ping bg-emerald-300' : 'bg-[#c59b27]'
-                  }`}
-                />
-                <span
-                  className={`relative inline-flex h-2 w-2 rounded-full ${
-                    status.isOpen ? 'bg-emerald-300' : 'bg-[#c59b27]'
-                  }`}
-                />
-              </span>
-              <span className="font-semibold">{status.headline}</span>
-              <span className="text-white/50">•</span>
-              <span className="inline-flex items-center gap-1 text-white/85">
-                <Clock className="h-3 w-3" />
-                {status.detail}
-              </span>
-            </div>
+        {/* Véu editorial em verde-petróleo #0a5f6c + café escuro para contraste impecável mantendo a foto viva */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(105deg, rgba(7, 73, 83, 0.88) 0%, rgba(10, 95, 108, 0.64) 44%, rgba(44, 30, 22, 0.34) 76%, rgba(44, 30, 22, 0.48) 100%)',
+          }}
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(7, 73, 83, 0.55) 0%, rgba(7, 73, 83, 0.08) 32%, rgba(44, 30, 22, 0.18) 68%, rgba(44, 30, 22, 0.72) 100%)',
+          }}
+        />
+      </div>
 
-            <h1 className="mt-6 text-4xl font-semibold leading-[1.12] tracking-tight text-white sm:text-5xl lg:text-[3.5rem]">
-              O doce encontro do seu dia em{' '}
-              <span className="italic text-[#f6eed6]">Muzambinho.</span>
-            </h1>
+      {/* Espaçador para compensar a barra superior fixa */}
+      <div className="h-20 sm:h-24" aria-hidden="true" />
 
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-white/85 sm:text-lg">
-              Confeitaria artesanal, cafés especiais e pausas sem pressa feitas com afeto e rigor
-              técnico.
-            </p>
-
-            {/* Dois CTAs claros e hierarquizados */}
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
-              <a
-                href={storeConfig.menuDoDiaUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2.5 rounded-full bg-[#faf8f5] px-7 py-4 text-sm font-bold text-[#0a5f6c] shadow-lg shadow-black/15 transition-all hover:-translate-y-0.5 hover:bg-white sm:text-base"
-              >
-                <span>Pedir no Cardápio do Dia</span>
-                <ExternalLink className="h-4 w-4" />
-              </a>
-
-              <a
-                href="#encomendas"
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/35 bg-white/8 px-7 py-4 text-sm font-semibold text-white backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-white/60 hover:bg-white/14 sm:text-base"
-              >
-                <span>Fazer Encomenda</span>
-                <ArrowDownRight className="h-4 w-4" />
-              </a>
-            </div>
-
-            {/* Nota de localização & tradição */}
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/15 pt-6 text-xs text-white/80 sm:text-sm">
-              <span className="inline-flex items-center gap-1.5">
-                <MapPin className="h-4 w-4 text-[#f6eed6]" />
-                {storeConfig.storeAddressShort}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Sparkles className="h-4 w-4 text-[#f6eed6]" />
-                Produção diária artesanal
-              </span>
-            </div>
+      {/* Conteúdo principal centralizado verticalmente sobre a fotografia em tela cheia */}
+      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-4 py-10 sm:px-6 lg:px-8">
+        <div className="max-w-2xl">
+          {/* Indicador dinâmico de status e horário */}
+          <div
+            className="animate-hero-in inline-flex flex-wrap items-center gap-2 rounded-full border border-white/25 bg-[#074953]/65 px-4 py-2 text-xs text-white shadow-lg backdrop-blur-md"
+            style={{ animationDelay: '60ms' }}
+          >
+            <span className="relative flex h-2.5 w-2.5">
+              <span
+                className={`absolute inline-flex h-full w-full rounded-full opacity-75 ${
+                  status.isOpen ? 'animate-ping bg-emerald-300' : 'bg-[#c59b27]'
+                }`}
+              />
+              <span
+                className={`relative inline-flex h-2.5 w-2.5 rounded-full ${
+                  status.isOpen ? 'bg-emerald-300' : 'bg-[#c59b27]'
+                }`}
+              />
+            </span>
+            <span className="font-semibold">{status.headline}</span>
+            <span className="text-white/50">•</span>
+            <span className="inline-flex items-center gap-1 text-white/90">
+              <Clock className="h-3.5 w-3.5" />
+              {status.detail}
+            </span>
           </div>
 
-          {/* Coluna Fotográfica Editorial Direita */}
-          <div className="relative lg:col-span-5">
-            <div className="relative mx-auto max-w-md lg:max-w-none">
-              {/* Moldura principal */}
-              <div className="relative overflow-hidden rounded-[28px] border border-white/15 bg-[#074953] shadow-2xl shadow-black/25">
-                <img
-                  src="/images/produtos/grand-gateau.jpg"
-                  alt="Grand Gateau artesanal da Bola de Grude com calda quente de chocolate, sorvete cremoso e morangos frescos"
-                  className="aspect-[4/4.3] w-full object-cover transition-transform duration-700 hover:scale-[1.03]"
-                  loading="eager"
-                  fetchPriority="high"
-                />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#2c1e16]/85 via-[#2c1e16]/35 to-transparent p-5 sm:p-6">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#f6eed6]">
-                    Feito na hora
-                  </p>
-                  <p className="font-editorial mt-1 text-lg text-white sm:text-xl">
-                    Grand Gateau &amp; caldas quentes artesanais
-                  </p>
-                </div>
-              </div>
+          <h1
+            className="animate-hero-in mt-6 text-4xl font-semibold leading-[1.08] tracking-tight text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.28)] sm:text-5xl lg:text-[4rem]"
+            style={{ animationDelay: '180ms' }}
+          >
+            O doce encontro do seu dia em{' '}
+            <span className="italic text-[#f6eed6]">Muzambinho.</span>
+          </h1>
 
-              {/* Cartão complementar discreto abaixo da foto (zero sobreposição) */}
-              <div className="mt-4 flex items-center gap-3.5 rounded-2xl border border-white/15 bg-[#faf8f5] p-3.5 text-[#2c1e16] shadow-editorial">
-                <img
-                  src="/images/produtos/bombom-morango.jpg"
-                  alt="Bombom de Morango Bola de Grude"
-                  className="h-14 w-14 shrink-0 rounded-xl object-cover"
-                />
-                <div className="min-w-0">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#0a5f6c]">
-                    Vitrine fresca todo dia
-                  </p>
-                  <p className="mt-0.5 text-xs leading-snug text-[#65554a]">
-                    Peça agora no cardápio digital ou reserve sua encomenda artesanal.
-                  </p>
-                </div>
-              </div>
-            </div>
+          <p
+            className="animate-hero-in mt-5 max-w-xl text-base leading-relaxed text-white/92 drop-shadow-[0_2px_12px_rgba(0,0,0,0.3)] sm:text-lg"
+            style={{ animationDelay: '300ms' }}
+          >
+            Confeitaria artesanal, cafés especiais e pausas sem pressa feitas com afeto e rigor
+            técnico.
+          </p>
+
+          {/* Dois CTAs claros e dinâmicos */}
+          <div
+            className="animate-hero-in mt-8 flex flex-col gap-3.5 sm:flex-row sm:items-center sm:gap-4"
+            style={{ animationDelay: '420ms' }}
+          >
+            <a
+              href={storeConfig.menuDoDiaUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-dynamic btn-sheen group inline-flex items-center justify-center gap-2.5 rounded-full bg-[#faf8f5] px-8 py-4 text-sm font-bold text-[#0a5f6c] shadow-xl shadow-black/25 hover:bg-white sm:text-base"
+            >
+              <span>Pedir no Cardápio do Dia</span>
+              <ExternalLink className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </a>
+
+            <a
+              href="#encomendas"
+              className="btn-dynamic group inline-flex items-center justify-center gap-2 rounded-full border border-white/45 bg-[#074953]/45 px-8 py-4 text-sm font-semibold text-white backdrop-blur-md hover:border-white/80 hover:bg-[#0a5f6c]/70 sm:text-base"
+            >
+              <span>Fazer Encomenda</span>
+              <ArrowDownRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
+            </a>
           </div>
+
+          {/* Nota de localização e produção artesanal */}
+          <div
+            className="animate-hero-in mt-9 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/20 pt-5 text-xs text-white/90 sm:text-sm"
+            style={{ animationDelay: '540ms' }}
+          >
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin className="h-4 w-4 text-[#f6eed6]" />
+              {storeConfig.storeAddressShort}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Sparkles className="h-4 w-4 text-[#f6eed6]" />
+              Produção artesanal diária
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Indicador interativo de rolagem na base da abertura */}
+      <div className="relative z-10 pb-20 sm:pb-8 md:pb-8">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+          <a
+            href="#classicos"
+            className="group inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/20 px-4 py-2 text-xs font-medium text-white/90 backdrop-blur-md transition-all hover:border-white/50 hover:bg-black/35"
+          >
+            <span>Explorar Os Clássicos</span>
+            <ChevronDown className="animate-float-cue h-4 w-4 text-[#f6eed6]" />
+          </a>
+
+          <p className="hidden text-xs font-medium tracking-wide text-white/75 sm:block">
+            {storeConfig.openingHours.summary}
+          </p>
         </div>
       </div>
     </section>
