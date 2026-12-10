@@ -91,8 +91,8 @@ export const storeConfig: StoreConfig = {
     { dayOfWeek: 6, label: 'Sábado', openHour: 9, openMinute: 30, closeHour: 19, closeMinute: 0, isOpen: true },
   ],
 
-  instagramUrl: 'https://www.instagram.com/boladegrude/',
-  instagramHandle: '@boladegrude',
+  instagramUrl: 'https://www.instagram.com/boladegrudedoce/',
+  instagramHandle: '@boladegrudedoce',
 
   // Antecedência mínima padrão para encomendas (em horas)
   minimumOrderAdvanceHours: 24,
