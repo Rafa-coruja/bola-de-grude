@@ -3,8 +3,8 @@
 Aplicação web One-Page de alta conversão da **Bola de Grude Doceria e Café** (Muzambinho/MG), desenvolvida em **React + TypeScript + Tailwind CSS + Lucide React**.
 
 ## Objetivos da Aplicação
-1. **Despertar desejo imediato (*Appetite Appeal*)** e direcionar pedidos avulsos para o **Cardápio do Dia** (`https://cardapio.boladegrude.com.br`).
-2. **Estruturar pré-encomendas** enviando o pedido em JSON para a **Intranet** (`public.encomendas` no Supabase, com RLS restrito a `INSERT`) com fallback local resiliente e redirecionamento imediato para o **WhatsApp** da loja com o resumo formatado.
+1. **Despertar desejo imediato (*Appetite Appeal*)** com abertura em tela cheia e direcionar pedidos avulsos para o **Cardápio do Dia** (`https://cardapio.boladegrude.com.br`).
+2. **Estruturar pré-encomendas** (com retirada exclusiva na loja para bolos e tortas inteiras) enviando o pedido em JSON para a **Intranet** (`public.encomendas` no Supabase, com RLS restrito a `INSERT`) com fallback local resiliente e redirecionamento imediato para o **WhatsApp** da loja com o resumo formatado.
 3. **Capturar leads para o Clube Doce (Aniversariantes)** enviando Nome, WhatsApp e Dia/Mês de aniversário para o banco da Intranet (`public.clube_doce_leads` no Supabase, com RLS restrito a `INSERT`).
 
 ---
