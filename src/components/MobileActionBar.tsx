@@ -1,7 +1,9 @@
 import { ExternalLink, ShoppingBag } from 'lucide-react';
-import { storeConfig } from '../config/storeConfig';
+import { useSiteContent } from '../context/SiteContentContext';
 
 export function MobileActionBar() {
+  const { content } = useSiteContent();
+
   return (
     <div
       className="fixed inset-x-0 bottom-0 z-50 border-t border-[#2c1e16]/10 bg-[#faf8f5]/95 px-3 pt-2.5 pb-safe shadow-[0_-10px_30px_-10px_rgba(44,30,22,0.18)] backdrop-blur-md md:hidden"
@@ -10,7 +12,7 @@ export function MobileActionBar() {
     >
       <div className="mx-auto grid max-w-md grid-cols-2 gap-2.5">
         <a
-          href={storeConfig.menuDoDiaUrl}
+          href={content.store.menuDoDiaUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="btn-dynamic btn-sheen inline-flex items-center justify-center gap-1.5 rounded-full bg-[#0a5f6c] px-4 py-3 text-xs font-bold text-white shadow-sm active:bg-[#074953]"
