@@ -114,7 +114,7 @@ export function getStoreOpenStatus(now = new Date()): {
       if (currentMinutes < openMinutes) {
         return {
           isOpen: false,
-          headline: 'Abrimos hoje às 13h30',
+          headline: 'Abrimos hoje às 09h30',
           detail: storeConfig.openingHours.summary,
         };
       }
