@@ -3,6 +3,7 @@ import {
   AlertCircle,
   CalendarClock,
   CheckCircle2,
+  Info,
   Loader2,
   MessageCircle,
   Sparkles,
@@ -25,6 +26,7 @@ import {
   getLocalDateISO,
   isValidBrazilianPhone,
 } from '../utils/formatters';
+import { Reveal } from './Reveal';
 
 type Modality = 'Retirar na loja' | 'Entrega em Muzambinho';
 
@@ -53,7 +55,6 @@ interface SubmittedOrderSummary {
 function getSuggestedInitialDate(): string {
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 2);
-  // Se cair em domingo (0) ou segunda (1), avança para terça-feira
   while (tomorrow.getDay() === 0 || tomorrow.getDay() === 1) {
     tomorrow.setDate(tomorrow.getDate() + 1);
   }
@@ -80,6 +81,9 @@ export function OrderHubSection() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState<SubmittedOrderSummary | null>(null);
 
+  // Regra oficial da loja: bolos e tortas inteiras são exclusivamente para retirada na loja
+  const isPickupOnly = form.categoria === 'Torta / Bolo Inteiro';
+
   const productOptions = PRODUCTS_BY_CATEGORY[form.categoria];
   const sizeOptions = SIZE_SUGGESTIONS_BY_CATEGORY[form.categoria];
   const todayISO = useMemo(() => getLocalDateISO(), []);
@@ -90,17 +94,26 @@ export function OrderHubSection() {
   );
 
   function handleCategoryChange(newCategory: OrderCategory) {
+    const nextPickupOnly = newCategory === 'Torta / Bolo Inteiro';
     setForm((prev) => ({
       ...prev,
       categoria: newCategory,
       produto: PRODUCTS_BY_CATEGORY[newCategory][0],
       tamanhoQuantidade: SIZE_SUGGESTIONS_BY_CATEGORY[newCategory][0],
+      modalidade: nextPickupOnly ? 'Retirar na loja' : prev.modalidade,
+      enderecoEntrega: nextPickupOnly ? '' : prev.enderecoEntrega,
     }));
-    setErrors((prev) => ({ ...prev, categoria: undefined, produto: undefined }));
+    setErrors((prev) => ({
+      ...prev,
+      categoria: undefined,
+      produto: undefined,
+      enderecoEntrega: undefined,
+    }));
   }
 
   function validateForm(): boolean {
     const nextErrors: Partial<Record<keyof OrderFormState, string>> = {};
+    const effectiveModality: Modality = isPickupOnly ? 'Retirar na loja' : form.modalidade;
 
     if (!form.produto.trim()) {
       nextErrors.produto = 'Selecione ou informe o produto desejado.';
@@ -116,7 +129,7 @@ export function OrderHubSection() {
     if (!form.horarioDesejado) {
       nextErrors.horarioDesejado = 'Informe o horário desejado.';
     }
-    if (form.modalidade === 'Entrega em Muzambinho' && !form.enderecoEntrega.trim()) {
+    if (effectiveModality === 'Entrega em Muzambinho' && !form.enderecoEntrega.trim()) {
       nextErrors.enderecoEntrega = 'Informe o endereço em Muzambinho para calcularmos a entrega.';
     }
     if (form.clienteNome.trim().length < 2) {
@@ -130,7 +143,7 @@ export function OrderHubSection() {
     return Object.keys(nextErrors).length === 0;
   }
 
-  function buildOrderWhatsAppMessage(payload: OrderFormState): string {
+  function buildOrderWhatsAppMessage(payload: OrderFormState, effectiveModality: Modality): string {
     const dataBR = formatDateBR(payload.dataDesejada);
     const lines = [
       `Olá, equipe Bola de Grude! ✨`,
@@ -140,10 +153,10 @@ export function OrderHubSection() {
       `🍰 *Produto / Sabor:* ${payload.produto}`,
       `📏 *Tamanho / Quantidade:* ${payload.tamanhoQuantidade}`,
       `📅 *Data e Horário:* ${dataBR} às ${payload.horarioDesejado}`,
-      `📍 *Modalidade:* ${payload.modalidade}`,
+      `📍 *Modalidade:* ${effectiveModality}`,
     ];
 
-    if (payload.modalidade === 'Entrega em Muzambinho' && payload.enderecoEntrega.trim()) {
+    if (effectiveModality === 'Entrega em Muzambinho' && payload.enderecoEntrega.trim()) {
       lines.push(`🏠 *Endereço:* ${payload.enderecoEntrega.trim()}`);
     }
     if (payload.observacoes.trim()) {
@@ -170,6 +183,7 @@ export function OrderHubSection() {
 
     setIsSubmitting(true);
 
+    const effectiveModality: Modality = isPickupOnly ? 'Retirar na loja' : form.modalidade;
     const timestamp = new Date().toISOString();
     const structuredPayload = {
       status: 'PENDENTE_CONFIRMACAO',
@@ -180,9 +194,9 @@ export function OrderHubSection() {
       tamanhoQuantidade: form.tamanhoQuantidade.trim(),
       dataDesejada: form.dataDesejada,
       horarioDesejado: form.horarioDesejado,
-      modalidade: form.modalidade,
+      modalidade: effectiveModality,
       enderecoEntrega:
-        form.modalidade === 'Entrega em Muzambinho' ? form.enderecoEntrega.trim() : null,
+        effectiveModality === 'Entrega em Muzambinho' ? form.enderecoEntrega.trim() : null,
       observacoes: form.observacoes.trim() || null,
       clienteNome: form.clienteNome.trim(),
       clienteWhatsapp: form.clienteWhatsapp.trim(),
@@ -223,9 +237,9 @@ export function OrderHubSection() {
             cliente_telefone: form.clienteWhatsapp.trim(),
             data_entrega: form.dataDesejada,
             horario_entrega: form.horarioDesejado,
-            tipo_entrega: form.modalidade === 'Entrega em Muzambinho' ? 'Entrega' : 'Retirada',
+            tipo_entrega: effectiveModality === 'Entrega em Muzambinho' ? 'Entrega' : 'Retirada',
             endereco_entrega:
-              form.modalidade === 'Entrega em Muzambinho' ? form.enderecoEntrega.trim() : null,
+              effectiveModality === 'Entrega em Muzambinho' ? form.enderecoEntrega.trim() : null,
             categoria: form.categoria,
             descricao: form.produto.trim(),
             quantidade: form.tamanhoQuantidade.trim(),
@@ -255,7 +269,7 @@ export function OrderHubSection() {
     }
 
     // 2. Montagem e abertura automática do WhatsApp com resumo estruturado
-    const whatsappMessage = buildOrderWhatsAppMessage(form);
+    const whatsappMessage = buildOrderWhatsAppMessage(form, effectiveModality);
     const whatsappUrl = buildWhatsAppUrl(whatsappMessage);
 
     setSubmitted({
@@ -268,7 +282,6 @@ export function OrderHubSection() {
     });
     setIsSubmitting(false);
 
-    // Abre o WhatsApp em nova aba; se o navegador bloquear pop-up, o cartão de confirmação oferece o clique direto
     window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
   }
 
@@ -277,7 +290,7 @@ export function OrderHubSection() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Coluna Esquerda: Contexto e benefícios */}
-          <div className="lg:col-span-5">
+          <Reveal direction="left" className="lg:col-span-5">
             <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-[#c59b27]">
               Central de Encomendas &amp; Presentes
             </span>
@@ -291,8 +304,8 @@ export function OrderHubSection() {
 
             {/* Como funciona em 3 passos limpos */}
             <ol className="mt-8 space-y-5">
-              <li className="flex gap-4">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0a5f6c]/10 text-sm font-bold text-[#0a5f6c]">
+              <li className="group flex gap-4">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0a5f6c]/10 text-sm font-bold text-[#0a5f6c] transition-transform duration-300 group-hover:scale-110">
                   1
                 </span>
                 <div>
@@ -300,12 +313,12 @@ export function OrderHubSection() {
                     Monte seu pedido em 1 minuto
                   </h3>
                   <p className="mt-0.5 text-sm text-[#65554a]">
-                    Escolha categoria, sabor, tamanho e a data desejada para retirada ou entrega.
+                    Escolha categoria, sabor, tamanho e a data desejada para retirada na loja.
                   </p>
                 </div>
               </li>
-              <li className="flex gap-4">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0a5f6c]/10 text-sm font-bold text-[#0a5f6c]">
+              <li className="group flex gap-4">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0a5f6c]/10 text-sm font-bold text-[#0a5f6c] transition-transform duration-300 group-hover:scale-110">
                   2
                 </span>
                 <div>
@@ -317,8 +330,8 @@ export function OrderHubSection() {
                   </p>
                 </div>
               </li>
-              <li className="flex gap-4">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0a5f6c]/10 text-sm font-bold text-[#0a5f6c]">
+              <li className="group flex gap-4">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0a5f6c]/10 text-sm font-bold text-[#0a5f6c] transition-transform duration-300 group-hover:scale-110">
                   3
                 </span>
                 <div>
@@ -333,8 +346,8 @@ export function OrderHubSection() {
               </li>
             </ol>
 
-            {/* Cartão informativo de antecedência */}
-            <div className="mt-8 rounded-2xl border border-[#c59b27]/30 bg-[#faf8f5] p-5">
+            {/* Cartão informativo de antecedência e retirada */}
+            <div className="mt-8 space-y-3 rounded-2xl border border-[#c59b27]/30 bg-[#faf8f5] p-5">
               <div className="flex items-start gap-3">
                 <CalendarClock className="mt-0.5 h-5 w-5 shrink-0 text-[#c59b27]" />
                 <div className="text-xs leading-relaxed text-[#65554a] sm:text-sm">
@@ -347,11 +360,19 @@ export function OrderHubSection() {
                   </p>
                 </div>
               </div>
+              <div className="flex items-start gap-3 border-t border-[#2c1e16]/8 pt-3">
+                <Store className="mt-0.5 h-4 w-4 shrink-0 text-[#0a5f6c]" />
+                <p className="text-xs leading-relaxed text-[#65554a]">
+                  <strong className="text-[#2c1e16]">Bolos e tortas inteiras:</strong> apenas para
+                  retirada na loja ({storeConfig.storeAddressShort}), preservando a estrutura e o
+                  acabamento artesanal.
+                </p>
+              </div>
             </div>
-          </div>
+          </Reveal>
 
           {/* Coluna Direita: Formulário Inteligente */}
-          <div className="lg:col-span-7">
+          <Reveal direction="right" delayMs={100} className="lg:col-span-7">
             <div className="rounded-[28px] border border-[#2c1e16]/10 bg-[#faf8f5] p-5 shadow-editorial sm:p-8">
               {submitted ? (
                 <div className="py-4 text-center sm:py-6">
@@ -381,7 +402,7 @@ export function OrderHubSection() {
                       href={submitted.whatsappUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 rounded-full bg-[#0a5f6c] px-7 py-3.5 text-sm font-bold text-white shadow-teal-glow transition-all hover:bg-[#074953]"
+                      className="btn-dynamic btn-sheen inline-flex items-center justify-center gap-2 rounded-full bg-[#0a5f6c] px-7 py-3.5 text-sm font-bold text-white shadow-teal-glow hover:bg-[#074953]"
                     >
                       <MessageCircle className="h-4 w-4" />
                       <span>Abrir resumo no WhatsApp</span>
@@ -389,7 +410,7 @@ export function OrderHubSection() {
                     <button
                       type="button"
                       onClick={() => setSubmitted(null)}
-                      className="inline-flex items-center justify-center rounded-full border border-[#2c1e16]/15 bg-white px-6 py-3.5 text-sm font-semibold text-[#2c1e16] transition-colors hover:bg-[#f4efe8]"
+                      className="btn-dynamic inline-flex items-center justify-center rounded-full border border-[#2c1e16]/15 bg-white px-6 py-3.5 text-sm font-semibold text-[#2c1e16] hover:bg-[#f4efe8]"
                     >
                       Fazer outra encomenda
                     </button>
@@ -549,47 +570,70 @@ export function OrderHubSection() {
                     </div>
                   )}
 
-                  {/* Modalidade */}
+                  {/* Modalidade — Bolos e Tortas inteiras apenas para retirada */}
                   <div>
                     <span className="block text-xs font-bold uppercase tracking-wider text-[#2c1e16]/80">
                       Modalidade *
                     </span>
-                    <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      {(
-                        [
-                          { value: 'Retirar na loja', label: 'Retirar na loja', icon: Store },
-                          {
-                            value: 'Entrega em Muzambinho',
-                            label: 'Entrega em Muzambinho',
-                            icon: Truck,
-                          },
-                        ] as const
-                      ).map(({ value, label, icon: Icon }) => {
-                        const active = form.modalidade === value;
-                        return (
-                          <button
-                            key={value}
-                            type="button"
-                            onClick={() => {
-                              setForm((prev) => ({ ...prev, modalidade: value }));
-                              setErrors((prev) => ({ ...prev, enderecoEntrega: undefined }));
-                            }}
-                            className={`flex items-center justify-center gap-2.5 rounded-2xl border px-4 py-3.5 text-sm font-semibold transition-all ${
-                              active
-                                ? 'border-[#0a5f6c] bg-[#0a5f6c] text-white shadow-sm'
-                                : 'border-[#2c1e16]/15 bg-white text-[#2c1e16] hover:border-[#0a5f6c]/40'
-                            }`}
-                          >
-                            <Icon className="h-4 w-4" />
-                            <span>{label}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
+
+                    {isPickupOnly ? (
+                      <div className="mt-2 space-y-2.5">
+                        <div className="flex items-center justify-between rounded-2xl border border-[#0a5f6c] bg-[#0a5f6c] px-4 py-3.5 text-sm font-semibold text-white shadow-sm">
+                          <span className="inline-flex items-center gap-2.5">
+                            <Store className="h-4 w-4" />
+                            <span>Retirar na loja (exclusivo para bolos e tortas)</span>
+                          </span>
+                          <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-bold">
+                            Ativo
+                          </span>
+                        </div>
+                        <p className="flex items-start gap-2 rounded-xl bg-[#0a5f6c]/8 px-3.5 py-2.5 text-xs leading-relaxed text-[#2c1e16]/85">
+                          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0a5f6c]" />
+                          <span>
+                            Não realizamos entrega de bolos e tortas inteiras para garantir que
+                            cheguem intactos e perfeitos até a sua mesa. Retirada em{' '}
+                            <strong>{storeConfig.storeAddressShort}</strong>.
+                          </span>
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        {(
+                          [
+                            { value: 'Retirar na loja', label: 'Retirar na loja', icon: Store },
+                            {
+                              value: 'Entrega em Muzambinho',
+                              label: 'Entrega em Muzambinho',
+                              icon: Truck,
+                            },
+                          ] as const
+                        ).map(({ value, label, icon: Icon }) => {
+                          const active = form.modalidade === value;
+                          return (
+                            <button
+                              key={value}
+                              type="button"
+                              onClick={() => {
+                                setForm((prev) => ({ ...prev, modalidade: value }));
+                                setErrors((prev) => ({ ...prev, enderecoEntrega: undefined }));
+                              }}
+                              className={`btn-dynamic flex items-center justify-center gap-2.5 rounded-2xl border px-4 py-3.5 text-sm font-semibold ${
+                                active
+                                  ? 'border-[#0a5f6c] bg-[#0a5f6c] text-white shadow-sm'
+                                  : 'border-[#2c1e16]/15 bg-white text-[#2c1e16] hover:border-[#0a5f6c]/40'
+                              }`}
+                            >
+                              <Icon className="h-4 w-4" />
+                              <span>{label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
 
-                  {/* Endereço condicional se Entrega */}
-                  {form.modalidade === 'Entrega em Muzambinho' && (
+                  {/* Endereço condicional se Entrega (nunca exibido para Torta / Bolo Inteiro) */}
+                  {!isPickupOnly && form.modalidade === 'Entrega em Muzambinho' && (
                     <div>
                       <label
                         htmlFor="order-address"
@@ -694,7 +738,7 @@ export function OrderHubSection() {
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-[#0a5f6c] px-7 py-4 text-sm font-bold text-white shadow-teal-glow transition-all hover:bg-[#074953] disabled:cursor-not-allowed disabled:opacity-70 sm:text-base"
+                      className="btn-dynamic btn-sheen group inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-[#0a5f6c] px-7 py-4 text-sm font-bold text-white shadow-teal-glow hover:bg-[#074953] disabled:cursor-not-allowed disabled:opacity-70 sm:text-base"
                     >
                       {isSubmitting ? (
                         <>
@@ -703,7 +747,7 @@ export function OrderHubSection() {
                         </>
                       ) : (
                         <>
-                          <MessageCircle className="h-5 w-5" />
+                          <MessageCircle className="h-5 w-5 transition-transform duration-300 group-hover:scale-110" />
                           <span>Enviar pré-encomenda e abrir WhatsApp</span>
                         </>
                       )}
@@ -716,7 +760,7 @@ export function OrderHubSection() {
                 </form>
               )}
             </div>
-          </div>
+          </Reveal>
         </div>
       </div>
     </section>
