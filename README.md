@@ -24,67 +24,12 @@ Você pode alterar diretamente nesse arquivo ou sobrescrever usando variáveis d
 | `VITE_INTRANET_LEADS_WEBHOOK_URL` | Endpoint `POST` para cadastrar aniversariantes no Clube Doce | `https://ufkoewlbrmchisnsvovd.supabase.co/rest/v1/clube_doce_leads` |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Chave pública (`apikey`) do projeto Supabase | Chave publishable da Bola de Grude |
 
-### Onde editar produtos, sabores e avaliações
-- **`src/data/catalog.ts`**:
-  - `CLASSIC_PRODUCTS`: os 6 clássicos da vitrine ("Os Clássicos da Casa").
-  - `ORDER_CATEGORIES`, `PRODUCTS_BY_CATEGORY` e `SIZE_SUGGESTIONS_BY_CATEGORY`: categorias, sabores e tamanhos do formulário de encomendas.
-  - `CUSTOMER_REVIEWS`: depoimentos exibidos na seção de prova social.
-
 ---
 
-## Payloads Enviados para a Intranet
-
-### Pré-Encomenda (`POST VITE_INTRANET_ORDERS_WEBHOOK_URL`)
-```json
-{
-  "status": "PENDENTE_CONFIRMACAO",
-  "origem": "SITE_BOLA_DE_GRUDE",
-  "timestamp": "2026-12-10T18:00:00.000Z",
-  "categoria": "Torta / Bolo Inteiro",
-  "produto": "Torta Cremosa de Morango com Ninho e Nutella",
-  "tamanhoQuantidade": "Média (15 a 20 fatias — aprox. 1,8 kg)",
-  "dataDesejada": "2026-12-15",
-  "horarioDesejado": "15:00",
-  "modalidade": "Retirar na loja",
-  "enderecoEntrega": null,
-  "observacoes": "Escrever Parabéns no topo",
-  "clienteNome": "Maria Clara",
-  "clienteWhatsapp": "(35) 99999-9999",
-  "antecedenciaCurta": false
-}
-```
-
-### Clube Doce (`POST VITE_INTRANET_LEADS_WEBHOOK_URL`)
-```json
-{
-  "origem": "SITE_BOLA_DE_GRUDE",
-  "timestamp": "2026-12-10T18:00:00.000Z",
-  "nome": "Ana Paula",
-  "whatsapp": "(35) 99999-9999",
-  "aniversario": "14/08",
-  "diaNascimento": 14,
-  "mesNascimento": 8
-}
-```
-
-> **Fallback seguro:** caso o endpoint da intranet esteja temporariamente indisponível, o pedido/cadastro é guardado em fila local (`localStorage`) e o redirecionamento para o WhatsApp acontece normalmente sem travar o cliente.
-
----
-
-## Como Rodar Localmente
-
-```bash
-npm install
-npm run dev
-```
-
-Para validar tipagem e gerar o build de produção (`dist/`):
-
-```bash
-npm run typecheck
-npm run build
-```
+## Painel Administrativo (`/admin`)
+- Acesse **`https://boladegrude.com.br/admin`** usando o mesmo e-mail e senha da equipe cadastrados no Supabase (Intranet / Cardápio).
+- Permite **substituir imagens** (com upload direto para o bucket público `site-imagens`), **editar textos**, alterar horários, WhatsApp, Instagram (`@boladegrudedoce`), gerenciar **Os Clássicos da Casa**, o **Menu Festa** (tamanhos P/M/G, preços por fruta, massas, recheios com regra `*` não combinável, coberturas, docinhos de festa em 25/50/100 un., mini pipoca gourmet), além de **criar, editar ou excluir categorias customizadas** (Tortas Inteiras, Caixas de Presente, Catálogo Sazonal, etc.) e controlar regras de antecedência/dias bloqueados.
 
 ## Publicação na Hostinger
-- O build estático é gerado em `dist/` (já incluindo `.htaccess` configurado para HTTPS, cache de imagens e preservação da subpasta `/caixa` de `caixa.boladegrude.com.br`).
+- O build estático é gerado em `dist/` (já incluindo `.htaccess` configurado para HTTPS, SPA routing de `/admin`, cache de imagens e preservação da subpasta `/caixa` de `caixa.boladegrude.com.br`).
 - Pode ser publicado diretamente via **GitHub + Node.js/Static deploy** na Hostinger apontando para o repositório `Rafa-coruja/bola-de-grude` (build command: `npm run build`, output directory: `dist`).
