@@ -1,3 +1,4 @@
+import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { ClassicsShowcase } from './components/ClassicsShowcase';
@@ -10,10 +11,11 @@ import { MobileActionBar } from './components/MobileActionBar';
 export function App() {
   return (
     <div className="min-h-screen bg-[#faf8f5] text-[#2c1e16]">
+      <ScrollProgressBar />
       <Navbar />
 
       <main>
-        {/* Bloco 1: Hero Section */}
+        {/* Bloco 1: Hero Section em tela cheia */}
         <HeroSection />
 
         {/* Bloco 2: Vitrine de Desejo ("Os Clássicos da Casa") */}
