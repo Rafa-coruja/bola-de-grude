@@ -1,4 +1,26 @@
 import { storeConfig } from '../config/storeConfig';
+import type { SiteContent } from '../types/siteContent';
+
+export const WEEKDAY_NAMES_SHORT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+export const WEEKDAY_NAMES_FULL = [
+  'Domingo',
+  'Segunda-feira',
+  'Terça-feira',
+  'Quarta-feira',
+  'Quinta-feira',
+  'Sexta-feira',
+  'Sábado',
+];
+
+/**
+ * Formata valor numérico para moeda brasileira (R$ 0,00)
+ */
+export function formatBRL(value: number): string {
+  return value.toLocaleString('pt-BR', {
+    style: 'currency',
+    currency: 'BRL',
+  });
+}
 
 /**
  * Aplica máscara brasileira de WhatsApp: (35) 99999-9999
@@ -64,13 +86,31 @@ export function formatDateBR(isoDate: string): string {
 }
 
 /**
+ * Formata hora/minuto para string legível ex.: 09h30 ou 19h
+ */
+export function formatHourLabel(hour: number, minute: number): string {
+  const h = String(hour).padStart(2, '0');
+  return minute > 0 ? `${h}h${String(minute).padStart(2, '0')}` : `${h}h`;
+}
+
+/**
  * Verifica status atual de funcionamento no fuso horário de Brasília (America/Sao_Paulo)
  */
-export function getStoreOpenStatus(now = new Date()): {
+export function getStoreOpenStatus(
+  store?: SiteContent['store'],
+  now = new Date()
+): {
   isOpen: boolean;
   headline: string;
   detail: string;
 } {
+  const openHour = store?.openHour ?? 9;
+  const openMinute = store?.openMinute ?? 30;
+  const closeHour = store?.closeHour ?? 19;
+  const closeMinute = store?.closeMinute ?? 0;
+  const openWeekdays = store?.openWeekdays ?? [2, 3, 4, 5, 6];
+  const summary = store?.openingSummary ?? storeConfig.openingHours.summary;
+
   try {
     const formatter = new Intl.DateTimeFormat('en-US', {
       timeZone: 'America/Sao_Paulo',
@@ -94,28 +134,25 @@ export function getStoreOpenStatus(now = new Date()): {
       Sat: 6,
     };
     const dayIndex = weekdayMap[weekdayShort] ?? now.getDay();
-    const todayRule = storeConfig.openingSchedule.find((d) => d.dayOfWeek === dayIndex);
 
-    if (todayRule && todayRule.isOpen) {
+    if (openWeekdays.includes(dayIndex)) {
       const currentMinutes = hour * 60 + minute;
-      const openMinutes = todayRule.openHour * 60 + todayRule.openMinute;
-      const closeMinutes = todayRule.closeHour * 60 + todayRule.closeMinute;
+      const openMinutes = openHour * 60 + openMinute;
+      const closeMinutes = closeHour * 60 + closeMinute;
 
       if (currentMinutes >= openMinutes && currentMinutes < closeMinutes) {
         return {
           isOpen: true,
           headline: 'Aberto agora em Muzambinho',
-          detail: `Hoje até ${String(todayRule.closeHour).padStart(2, '0')}h${
-            todayRule.closeMinute ? String(todayRule.closeMinute).padStart(2, '0') : ''
-          }`,
+          detail: `Hoje até ${formatHourLabel(closeHour, closeMinute)}`,
         };
       }
 
       if (currentMinutes < openMinutes) {
         return {
           isOpen: false,
-          headline: 'Abrimos hoje às 09h30',
-          detail: storeConfig.openingHours.summary,
+          headline: `Abrimos hoje às ${formatHourLabel(openHour, openMinute)}`,
+          detail: summary,
         };
       }
     }
@@ -123,47 +160,84 @@ export function getStoreOpenStatus(now = new Date()): {
     return {
       isOpen: false,
       headline: 'Loja física fechada no momento',
-      detail: storeConfig.openingHours.summary,
+      detail: summary,
     };
   } catch {
     return {
       isOpen: true,
       headline: 'Loja física em Muzambinho',
-      detail: storeConfig.openingHours.summary,
+      detail: summary,
     };
   }
 }
 
 /**
- * Avalia antecedência da encomenda e se cai em dia de folga fixa (Domingo/Segunda)
+ * Sugere a próxima data válida respeitando antecedência mínima em dias e dias da semana bloqueados
  */
-export function evaluateOrderTiming(
+export function getSuggestedOrderDate(minAdvanceDays = 3, blockedWeekdays: number[] = [0, 1, 2]): string {
+  const date = new Date();
+  date.setDate(date.getDate() + Math.max(1, minAdvanceDays));
+  let guard = 0;
+  while (blockedWeekdays.includes(date.getDay()) && guard < 14) {
+    date.setDate(date.getDate() + 1);
+    guard += 1;
+  }
+  return getLocalDateISO(date);
+}
+
+/**
+ * Avalia antecedência mínima em dias e se a data cai em dia bloqueado para encomendas
+ */
+export function evaluateOrderTimingWithRules(
   isoDate: string,
-  timeStr: string,
-  minAdvanceHours = storeConfig.minimumOrderAdvanceHours
+  minAdvanceDays = 3,
+  blockedWeekdays: number[] = [0, 1, 2]
 ): {
   isPast: boolean;
-  isSameDayOrShortNotice: boolean;
-  isClosedDay: boolean;
-  hoursDiff: number;
+  isShortNotice: boolean;
+  isBlockedDay: boolean;
+  weekdayName: string;
+  daysDiff: number;
 } {
   if (!isoDate) {
-    return { isPast: false, isSameDayOrShortNotice: false, isClosedDay: false, hoursDiff: 999 };
+    return {
+      isPast: false,
+      isShortNotice: false,
+      isBlockedDay: false,
+      weekdayName: '',
+      daysDiff: 99,
+    };
   }
 
-  const safeTime = timeStr && /^\d{2}:\d{2}$/.test(timeStr) ? timeStr : '15:00';
-  const target = new Date(`${isoDate}T${safeTime}:00`);
-  const now = new Date();
-  const hoursDiff = (target.getTime() - now.getTime()) / (1000 * 60 * 60);
-  const dayOfWeek = new Date(`${isoDate}T12:00:00`).getDay();
-  const daySchedule = storeConfig.openingSchedule.find((d) => d.dayOfWeek === dayOfWeek);
+  const today = new Date();
+  const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const [y, m, d] = isoDate.split('-').map(Number);
+  const targetMidnight = new Date(y, (m || 1) - 1, d || 1);
+
+  const daysDiff = Math.round(
+    (targetMidnight.getTime() - todayMidnight.getTime()) / (1000 * 60 * 60 * 24)
+  );
+  const dayOfWeek = targetMidnight.getDay();
 
   return {
-    isPast: hoursDiff < -1,
-    isSameDayOrShortNotice: hoursDiff >= -1 && hoursDiff < minAdvanceHours,
-    isClosedDay: Boolean(daySchedule && !daySchedule.isOpen),
-    hoursDiff,
+    isPast: daysDiff < 0,
+    isShortNotice: daysDiff >= 0 && daysDiff < minAdvanceDays,
+    isBlockedDay: blockedWeekdays.includes(dayOfWeek),
+    weekdayName: WEEKDAY_NAMES_FULL[dayOfWeek] ?? '',
+    daysDiff,
   };
+}
+
+/**
+ * Formata lista de dias bloqueados em português legível (ex.: "Domingo, Segunda e Terça-feira")
+ */
+export function formatBlockedWeekdaysLabel(blockedWeekdays: number[]): string {
+  const names = blockedWeekdays
+    .filter((d) => d >= 0 && d <= 6)
+    .map((d) => WEEKDAY_NAMES_FULL[d]);
+  if (names.length === 0) return 'nenhum dia';
+  if (names.length === 1) return names[0];
+  return `${names.slice(0, -1).join(', ')} e ${names[names.length - 1]}`;
 }
 
 /**
@@ -187,7 +261,7 @@ export function enqueueOfflineFallback(queueKey: string, payload: Record<string,
 /**
  * Constrói URL oficial do WhatsApp com mensagem codificada
  */
-export function buildWhatsAppUrl(message: string): string {
-  const cleanNumber = storeConfig.whatsappNumber.replace(/\D/g, '');
+export function buildWhatsAppUrl(message: string, customNumber?: string): string {
+  const cleanNumber = (customNumber || storeConfig.whatsappNumber).replace(/\D/g, '');
   return `https://wa.me/${cleanNumber}?text=${encodeURIComponent(message)}`;
 }
