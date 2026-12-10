@@ -74,21 +74,21 @@ export const storeConfig: StoreConfig = {
 
   // Horários de funcionamento
   openingHours: {
-    summary: 'Terça a Sábado, das 13h30 às 19h',
-    weekdaysLabel: 'Terça a Sábado: 13h30 às 19h',
+    summary: 'Terça a Sábado, das 09h30 às 19h',
+    weekdaysLabel: 'Terça a Sábado: 09h30 às 19h',
     closedLabel: 'Domingo e Segunda: Fechado (produção e descanso)',
-    note: 'Retiradas de encomendas agendadas conforme combinado pelo WhatsApp.',
+    note: 'Retiradas de bolos, tortas e encomendas agendadas na loja.',
   },
 
   // Agenda usada pelo indicador dinâmico de status aberto/fechado (Horário de Brasília)
   openingSchedule: [
     { dayOfWeek: 0, label: 'Domingo', openHour: 0, openMinute: 0, closeHour: 0, closeMinute: 0, isOpen: false },
     { dayOfWeek: 1, label: 'Segunda-feira', openHour: 0, openMinute: 0, closeHour: 0, closeMinute: 0, isOpen: false },
-    { dayOfWeek: 2, label: 'Terça-feira', openHour: 13, openMinute: 30, closeHour: 19, closeMinute: 0, isOpen: true },
-    { dayOfWeek: 3, label: 'Quarta-feira', openHour: 13, openMinute: 30, closeHour: 19, closeMinute: 0, isOpen: true },
-    { dayOfWeek: 4, label: 'Quinta-feira', openHour: 13, openMinute: 30, closeHour: 19, closeMinute: 0, isOpen: true },
-    { dayOfWeek: 5, label: 'Sexta-feira', openHour: 13, openMinute: 30, closeHour: 19, closeMinute: 0, isOpen: true },
-    { dayOfWeek: 6, label: 'Sábado', openHour: 13, openMinute: 30, closeHour: 19, closeMinute: 0, isOpen: true },
+    { dayOfWeek: 2, label: 'Terça-feira', openHour: 9, openMinute: 30, closeHour: 19, closeMinute: 0, isOpen: true },
+    { dayOfWeek: 3, label: 'Quarta-feira', openHour: 9, openMinute: 30, closeHour: 19, closeMinute: 0, isOpen: true },
+    { dayOfWeek: 4, label: 'Quinta-feira', openHour: 9, openMinute: 30, closeHour: 19, closeMinute: 0, isOpen: true },
+    { dayOfWeek: 5, label: 'Sexta-feira', openHour: 9, openMinute: 30, closeHour: 19, closeMinute: 0, isOpen: true },
+    { dayOfWeek: 6, label: 'Sábado', openHour: 9, openMinute: 30, closeHour: 19, closeMinute: 0, isOpen: true },
   ],
 
   instagramUrl: 'https://www.instagram.com/boladegrude/',
