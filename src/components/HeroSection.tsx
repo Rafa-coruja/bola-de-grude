@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
 import { ArrowDownRight, ChevronDown, Clock, ExternalLink, MapPin, Sparkles } from 'lucide-react';
-import { storeConfig } from '../config/storeConfig';
+import { useSiteContent } from '../context/SiteContentContext';
 import { getStoreOpenStatus } from '../utils/formatters';
 
 export function HeroSection() {
-  const status = useMemo(() => getStoreOpenStatus(), []);
+  const { content } = useSiteContent();
+  const status = useMemo(() => getStoreOpenStatus(content.store), [content.store]);
 
   return (
     <section
@@ -14,8 +15,8 @@ export function HeroSection() {
       {/* Imagem ocupando 100% da tela na abertura com movimento Ken Burns suave */}
       <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
         <img
-          src="/images/hero/abertura-grand-gateau.jpg"
-          alt="Grand Gateau artesanal da Bola de Grude Doceria e Café com calda quente de chocolate e morangos frescos"
+          src={content.hero.backgroundImage}
+          alt={content.hero.backgroundImageAlt}
           className="animate-hero-kenburns h-full w-full object-cover object-[56%_center] sm:object-center"
           loading="eager"
           fetchPriority="high"
@@ -73,16 +74,15 @@ export function HeroSection() {
             className="animate-hero-in mt-6 text-4xl font-semibold leading-[1.08] tracking-tight text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.28)] sm:text-5xl lg:text-[4rem]"
             style={{ animationDelay: '180ms' }}
           >
-            O doce encontro do seu dia em{' '}
-            <span className="italic text-[#f6eed6]">Muzambinho.</span>
+            {content.hero.headlinePrefix}{' '}
+            <span className="italic text-[#f6eed6]">{content.hero.headlineHighlight}</span>
           </h1>
 
           <p
             className="animate-hero-in mt-5 max-w-xl text-base leading-relaxed text-white/92 drop-shadow-[0_2px_12px_rgba(0,0,0,0.3)] sm:text-lg"
             style={{ animationDelay: '300ms' }}
           >
-            Confeitaria artesanal, cafés especiais e pausas sem pressa feitas com afeto e rigor
-            técnico.
+            {content.hero.subheadline}
           </p>
 
           {/* Dois CTAs claros e dinâmicos */}
@@ -91,12 +91,12 @@ export function HeroSection() {
             style={{ animationDelay: '420ms' }}
           >
             <a
-              href={storeConfig.menuDoDiaUrl}
+              href={content.store.menuDoDiaUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="btn-dynamic btn-sheen group inline-flex items-center justify-center gap-2.5 rounded-full bg-[#faf8f5] px-8 py-4 text-sm font-bold text-[#0a5f6c] shadow-xl shadow-black/25 hover:bg-white sm:text-base"
             >
-              <span>Pedir no Cardápio do Dia</span>
+              <span>{content.hero.primaryCtaLabel}</span>
               <ExternalLink className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </a>
 
@@ -104,7 +104,7 @@ export function HeroSection() {
               href="#encomendas"
               className="btn-dynamic group inline-flex items-center justify-center gap-2 rounded-full border border-white/45 bg-[#074953]/45 px-8 py-4 text-sm font-semibold text-white backdrop-blur-md hover:border-white/80 hover:bg-[#0a5f6c]/70 sm:text-base"
             >
-              <span>Fazer Encomenda</span>
+              <span>{content.hero.secondaryCtaLabel}</span>
               <ArrowDownRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
             </a>
           </div>
@@ -116,11 +116,11 @@ export function HeroSection() {
           >
             <span className="inline-flex items-center gap-1.5">
               <MapPin className="h-4 w-4 text-[#f6eed6]" />
-              {storeConfig.storeAddressShort}
+              {content.store.storeAddressShort}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Sparkles className="h-4 w-4 text-[#f6eed6]" />
-              Produção artesanal diária
+              {content.hero.badgeNote}
             </span>
           </div>
         </div>
@@ -138,7 +138,7 @@ export function HeroSection() {
           </a>
 
           <p className="hidden text-xs font-medium tracking-wide text-white/75 sm:block">
-            {storeConfig.openingHours.summary}
+            {content.store.openingSummary}
           </p>
         </div>
       </div>
