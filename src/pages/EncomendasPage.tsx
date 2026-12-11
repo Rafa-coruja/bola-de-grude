@@ -52,12 +52,12 @@ interface WaveTheme {
 }
 
 const WAVE_PALETTE: WaveTheme[] = [
-  { bg: '#84d4ce', ink: '#06424b', subInk: '#0a5f6c', highlight: '#84d4ce' },
+  { bg: '#f3cdd6', ink: '#5e1d2f', subInk: '#7d2a41', highlight: '#f3cdd6' },
   { bg: '#f6c89f', ink: '#4a2511', subInk: '#6b3a1f', highlight: '#f6c89f' },
-  { bg: '#f7c9d0', ink: '#5c1f2c', subInk: '#7d3040', highlight: '#f7c9d0' },
   { bg: '#fbeba8', ink: '#4d3a08', subInk: '#6d5410', highlight: '#fbeba8' },
   { bg: '#cde5d6', ink: '#144234', subInk: '#255c4b', highlight: '#cde5d6' },
   { bg: '#e3d5f2', ink: '#3a2254', subInk: '#533575', highlight: '#e3d5f2' },
+  { bg: '#f4d6c4', ink: '#5a2b14', subInk: '#7a3f22', highlight: '#f4d6c4' },
 ];
 
 const FRUIT_OPTIONS: { key: FruitOption; label: string; emoji: string }[] = [
@@ -784,15 +784,15 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
           <rect x="1280" y="95" width="76" height="150" rx="38" transform="rotate(-12 1280 95)" fill="#FFFFFF" fillOpacity="0.38" />
           <rect x="1080" y="210" width="88" height="180" rx="44" transform="rotate(24 1080 210)" fill="#FFFFFF" fillOpacity="0.32" />
           <rect x="1220" y="420" width="80" height="165" rx="40" transform="rotate(-18 1220 420)" fill="#FFFFFF" fillOpacity="0.4" />
-          <circle cx="160" cy="180" r="95" fill="#9AD8D3" fillOpacity="0.22" />
-          <circle cx="240" cy="720" r="120" fill="#F5CFA0" fillOpacity="0.24" />
+          <circle cx="160" cy="180" r="95" fill="#E8A9B8" fillOpacity="0.28" />
+          <circle cx="240" cy="720" r="120" fill="#F5CFA0" fillOpacity="0.26" />
         </svg>
       </div>
 
       {/* FRAME PRINCIPAL DO APP DE ENCOMENDAS */}
       <div className={`enc-shell ${activeCategory ? 'is-detail-open' : ''}`}>
         {/* =====================================================
-            TELA 1 (HOME): HERO TEAL + ONDAS ORGÂNICAS EMPILHADAS
+            TELA 1 (HOME): HERO VINHO + ONDAS ORGÂNICAS EMPILHADAS
            ===================================================== */}
         <main className="enc-view enc-view--home no-scrollbar" aria-label="Categorias de Encomendas">
           <div className="relative flex min-h-full flex-col">
@@ -898,7 +898,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#0a5f6c] px-6 py-3 text-xs font-bold text-white"
+                  className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#8d374e] px-6 py-3 text-xs font-bold text-white"
                 >
                   <MessageCircle className="h-4 w-4" />
                   <span>Chamar no WhatsApp</span>
@@ -1011,14 +1011,14 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
         >
           {bag.length === 0 ? (
             <div className="flex items-center gap-2">
-              <ShoppingBag className="h-5 w-5 text-[#0a5f6c]" />
-              <span className="text-xs font-extrabold text-[#0a5f6c]">Sacola</span>
+              <ShoppingBag className="h-5 w-5 text-[#8d374e]" />
+              <span className="text-xs font-extrabold text-[#8d374e]">Sacola</span>
             </div>
           ) : (
             <div className="flex items-center gap-2.5">
               <div className="relative">
-                <ShoppingBag className="h-5 w-5 text-[#0a5f6c]" />
-                <span className="absolute -top-2 -right-2.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#8b1e24] px-1 text-[10px] font-extrabold text-white shadow-sm">
+                <ShoppingBag className="h-5 w-5 text-[#8d374e]" />
+                <span className="absolute -top-2 -right-2.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#2c1e16] px-1 text-[10px] font-extrabold text-white shadow-sm">
                   {bag.length}
                 </span>
               </div>
@@ -1026,7 +1026,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                 <p className="text-[10px] font-bold uppercase tracking-wider text-[#65554a]">
                   Sacola
                 </p>
-                <p className="text-xs font-extrabold text-[#0a5f6c]">
+                <p className="text-xs font-extrabold text-[#8d374e]">
                   {bagEstimatedTotal !== null ? formatBRL(bagEstimatedTotal) : `${bag.length} item(ns)`}
                 </p>
               </div>
@@ -1088,7 +1088,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                       setSubmitted(null);
                       setShowBagModal(true);
                     }}
-                    className="inline-flex h-10 items-center gap-1.5 rounded-2xl bg-[#e7f4f3] px-3 text-xs font-extrabold text-[#0a5f6c] transition hover:bg-[#d7ecea]"
+                    className="inline-flex h-10 items-center gap-1.5 rounded-2xl bg-[#f9eef1] px-3 text-xs font-extrabold text-[#8d374e] transition hover:bg-[#f3dde3]"
                     aria-label="Abrir sacola"
                   >
                     <ShoppingBag className="h-4 w-4" />
@@ -1127,7 +1127,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                         onClick={() => setOpenCategoryId(cat.id)}
                         className={`shrink-0 rounded-full px-3.5 py-2 text-xs font-bold transition ${
                           isCurrent
-                            ? 'bg-[#0a5f6c] text-white shadow-sm'
+                            ? 'bg-[#8d374e] text-white shadow-sm'
                             : 'bg-[#f6f1ea] text-[#2c1e16]/80 hover:bg-[#ede4d8]'
                         }`}
                       >
@@ -1152,7 +1152,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                           className="h-full w-full object-cover"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-[#2c1e16]/75 via-[#2c1e16]/15 to-transparent" />
-                        <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-white/92 px-3 py-1 text-[11px] font-bold text-[#0a5f6c] shadow-sm">
+                        <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-white/92 px-3 py-1 text-[11px] font-bold text-[#8d374e] shadow-sm">
                           <Store className="h-3 w-3" />
                           Retirada na loja
                         </span>
@@ -1166,7 +1166,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                             </p>
                           </div>
                           <div className="text-right">
-                            <span className="rounded-2xl bg-[#0a5f6c] px-3 py-1.5 text-sm font-extrabold text-white shadow-md">
+                            <span className="rounded-2xl bg-[#8d374e] px-3 py-1.5 text-sm font-extrabold text-white shadow-md">
                               {formatBRL(currentCakePrice)}
                             </span>
                           </div>
@@ -1182,7 +1182,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                         <span className="rounded-full bg-white px-2.5 py-1 font-semibold text-[#2c1e16] ring-1 ring-[#2c1e16]/8">
                           🍰 {selectedBatter}
                         </span>
-                        <span className="rounded-full bg-white px-2.5 py-1 font-semibold text-[#0a5f6c] ring-1 ring-[#0a5f6c]/20">
+                        <span className="rounded-full bg-white px-2.5 py-1 font-semibold text-[#8d374e] ring-1 ring-[#8d374e]/20">
                           🍫{' '}
                           {selectedFillings.length > 0
                             ? selectedFillings.map((f) => f.name).join(' + ')
@@ -1196,7 +1196,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
 
                     {/* 1º Passo: Fruta & Tamanho */}
                     <div className="space-y-3">
-                      <h3 className="font-sans text-xs font-extrabold uppercase tracking-wider text-[#0a5f6c]">
+                      <h3 className="font-sans text-xs font-extrabold uppercase tracking-wider text-[#8d374e]">
                         1º Passo • Fruta e Tamanho
                       </h3>
                       <div className="grid grid-cols-3 gap-2">
@@ -1231,8 +1231,8 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                               onClick={() => setSelectedSizeId(size.id)}
                               className={`flex w-full items-center justify-between rounded-[22px] border p-4 text-left transition ${
                                 active
-                                  ? 'border-[#0a5f6c] bg-[#0a5f6c]/6 ring-2 ring-[#0a5f6c]/20'
-                                  : 'border-[#2c1e16]/10 bg-[#faf7f3] hover:border-[#0a5f6c]/35'
+                                  ? 'border-[#8d374e] bg-[#8d374e]/6 ring-2 ring-[#8d374e]/20'
+                                  : 'border-[#2c1e16]/10 bg-[#faf7f3] hover:border-[#8d374e]/35'
                               }`}
                             >
                               <div>
@@ -1240,7 +1240,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                                   <span className="text-sm font-extrabold text-[#2c1e16]">
                                     {size.label}
                                   </span>
-                                  <span className="rounded-full bg-[#0a5f6c]/10 px-2 py-0.5 text-[10px] font-bold text-[#0a5f6c]">
+                                  <span className="rounded-full bg-[#8d374e]/10 px-2 py-0.5 text-[10px] font-bold text-[#8d374e]">
                                     Aro {size.aro}
                                   </span>
                                 </div>
@@ -1248,7 +1248,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                                   {size.fatias} • aprox. {size.pesoAproximado}
                                 </p>
                               </div>
-                              <span className="text-base font-extrabold text-[#0a5f6c]">
+                              <span className="text-base font-extrabold text-[#8d374e]">
                                 {formatBRL(price)}
                               </span>
                             </button>
@@ -1259,7 +1259,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
 
                     {/* 2º Passo: Massa */}
                     <div className="space-y-2.5 border-t border-[#2c1e16]/8 pt-4">
-                      <h3 className="font-sans text-xs font-extrabold uppercase tracking-wider text-[#0a5f6c]">
+                      <h3 className="font-sans text-xs font-extrabold uppercase tracking-wider text-[#8d374e]">
                         2º Passo • Massa
                       </h3>
                       <div className="grid grid-cols-2 gap-2.5">
@@ -1272,7 +1272,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                               onClick={() => setSelectedBatter(batter)}
                               className={`flex items-center justify-center gap-1.5 rounded-2xl border px-3 py-3 text-xs font-bold transition ${
                                 active
-                                  ? 'border-[#0a5f6c] bg-[#0a5f6c] text-white'
+                                  ? 'border-[#8d374e] bg-[#8d374e] text-white'
                                   : 'border-[#2c1e16]/10 bg-[#faf7f3] text-[#2c1e16]'
                               }`}
                             >
@@ -1287,7 +1287,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                     {/* 3º Passo: Recheios */}
                     <div className="space-y-2.5 border-t border-[#2c1e16]/8 pt-4">
                       <div className="flex items-center justify-between gap-2">
-                        <h3 className="font-sans text-xs font-extrabold uppercase tracking-wider text-[#0a5f6c]">
+                        <h3 className="font-sans text-xs font-extrabold uppercase tracking-wider text-[#8d374e]">
                           3º Passo • Até 2 Recheios
                         </h3>
                         <span className="rounded-full bg-[#faf7f3] px-2.5 py-0.5 text-[11px] font-bold text-[#2c1e16]">
@@ -1310,7 +1310,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                               onClick={() => handleToggleFilling(filling.id)}
                               className={`inline-flex items-center gap-1 rounded-full border px-3 py-2 text-xs font-semibold transition ${
                                 active
-                                  ? 'border-[#0a5f6c] bg-[#0a5f6c] text-white shadow-sm'
+                                  ? 'border-[#8d374e] bg-[#8d374e] text-white shadow-sm'
                                   : 'border-[#2c1e16]/12 bg-[#faf7f3] text-[#2c1e16]'
                               }`}
                             >
@@ -1330,7 +1330,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
 
                     {/* 4º Passo: Cobertura */}
                     <div className="space-y-2.5 border-t border-[#2c1e16]/8 pt-4">
-                      <h3 className="font-sans text-xs font-extrabold uppercase tracking-wider text-[#0a5f6c]">
+                      <h3 className="font-sans text-xs font-extrabold uppercase tracking-wider text-[#8d374e]">
                         4º Passo • Cobertura
                       </h3>
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -1343,7 +1343,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                               onClick={() => setSelectedFrostingId(frost.id)}
                               className={`flex items-center justify-center gap-1.5 rounded-2xl border px-3 py-3 text-xs font-bold transition ${
                                 active
-                                  ? 'border-[#0a5f6c] bg-[#0a5f6c] text-white'
+                                  ? 'border-[#8d374e] bg-[#8d374e] text-white'
                                   : 'border-[#2c1e16]/10 bg-[#faf7f3] text-[#2c1e16]'
                               }`}
                             >
@@ -1362,10 +1362,10 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                     <button
                       type="button"
                       onClick={handleAddCakeToBag}
-                      className={`btn-dynamic btn-sheen flex w-full items-center justify-center gap-2 rounded-full px-6 py-4 text-sm font-extrabold text-white shadow-teal-glow ${
+                      className={`btn-dynamic btn-sheen flex w-full items-center justify-center gap-2 rounded-full px-6 py-4 text-sm font-extrabold text-white enc-wine-glow ${
                         cakeJustAdded
                           ? 'bg-emerald-600'
-                          : 'bg-[#0a5f6c] hover:bg-[#074953]'
+                          : 'bg-[#8d374e] hover:bg-[#6b2638]'
                       }`}
                     >
                       {cakeJustAdded ? (
@@ -1409,10 +1409,10 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                             {tier.flavors}
                           </p>
                           <div className="mt-2.5 flex items-center justify-between gap-2">
-                            <span className="text-xs font-extrabold text-[#0a5f6c]">
+                            <span className="text-xs font-extrabold text-[#8d374e]">
                               A partir de {formatBRL(tier.price25)}
                             </span>
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#0a5f6c] px-3 py-1.5 text-[11px] font-bold text-white">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[#8d374e] px-3 py-1.5 text-[11px] font-bold text-white">
                               <Plus className="h-3 w-3" />
                               Escolher
                             </span>
@@ -1447,7 +1447,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                             <p className="mt-0.5 text-xs leading-relaxed text-[#65554a]">
                               {ordersSection.miniPopcorn.description}
                             </p>
-                            <p className="mt-1.5 text-xs font-extrabold text-[#0a5f6c]">
+                            <p className="mt-1.5 text-xs font-extrabold text-[#8d374e]">
                               {formatBRL(ordersSection.miniPopcorn.unitPrice)}/un • Mín.{' '}
                               {ordersSection.miniPopcorn.minQty} un.
                             </p>
@@ -1484,7 +1484,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                           <button
                             type="button"
                             onClick={handleAddPopcornToBag}
-                            className="btn-dynamic inline-flex items-center gap-1.5 rounded-full bg-[#0a5f6c] px-4 py-2 text-xs font-bold text-white"
+                            className="btn-dynamic inline-flex items-center gap-1.5 rounded-full bg-[#8d374e] px-4 py-2 text-xs font-bold text-white"
                           >
                             <Plus className="h-3.5 w-3.5" />
                             <span>
@@ -1502,8 +1502,8 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                 {activeCategory.kind === 'custom' && activeCategory.customCategory && (
                   <div className="space-y-3.5">
                     {activeCategory.customCategory.pickupOnly && (
-                      <div className="flex items-start gap-2 rounded-2xl bg-[#0a5f6c]/8 px-3.5 py-2.5 text-xs text-[#06424b]">
-                        <Store className="mt-0.5 h-4 w-4 shrink-0 text-[#0a5f6c]" />
+                      <div className="flex items-start gap-2 rounded-2xl bg-[#8d374e]/8 px-3.5 py-2.5 text-xs text-[#5e1d2f]">
+                        <Store className="mt-0.5 h-4 w-4 shrink-0 text-[#8d374e]" />
                         <span>
                           <strong>Retirada exclusiva na loja:</strong>{' '}
                           {store.storeAddressShort}.
@@ -1546,12 +1546,12 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                             </p>
                           )}
                           <div className="mt-2.5 flex items-center justify-between gap-2">
-                            <span className="text-xs font-extrabold text-[#0a5f6c]">
+                            <span className="text-xs font-extrabold text-[#8d374e]">
                               {typeof item.price === 'number' && item.price > 0
                                 ? formatBRL(item.price)
                                 : 'Sob consulta'}
                             </span>
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#0a5f6c] px-3 py-1.5 text-[11px] font-bold text-white">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[#8d374e] px-3 py-1.5 text-[11px] font-bold text-white">
                               <Plus className="h-3 w-3" />
                               Escolher
                             </span>
@@ -1608,7 +1608,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
            ===================================================== */}
         {selectedCustomModal && (
           <div
-            className="absolute inset-0 z-50 flex items-end justify-center bg-[#0f2428]/50 backdrop-blur-xs"
+            className="absolute inset-0 z-50 flex items-end justify-center bg-[#2b1018]/50 backdrop-blur-xs"
             onClick={() => setSelectedCustomModal(null)}
           >
             <div
@@ -1624,7 +1624,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                   <X className="h-4 w-4" />
                   <span>Cancelar</span>
                 </button>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#0a5f6c]">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#8d374e]">
                   {selectedCustomModal.category.name}
                 </span>
               </div>
@@ -1651,7 +1651,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                       {selectedCustomModal.item.description}
                     </p>
                   )}
-                  <p className="mt-2 text-sm font-extrabold text-[#0a5f6c]">
+                  <p className="mt-2 text-sm font-extrabold text-[#8d374e]">
                     {typeof selectedCustomModal.item.price === 'number' &&
                     selectedCustomModal.item.price > 0
                       ? formatBRL(selectedCustomModal.item.price)
@@ -1675,7 +1675,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                             onClick={() => setModalSize(size)}
                             className={`rounded-full border px-3.5 py-2 text-xs font-bold transition ${
                               active
-                                ? 'border-[#0a5f6c] bg-[#0a5f6c] text-white'
+                                ? 'border-[#8d374e] bg-[#8d374e] text-white'
                                 : 'border-[#2c1e16]/12 bg-[#faf7f3] text-[#2c1e16]'
                             }`}
                           >
@@ -1690,7 +1690,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                     value={modalSize}
                     onChange={(e) => setModalSize(e.target.value)}
                     placeholder="Ou digite um tamanho/quantidade específico..."
-                    className="mt-2.5 w-full rounded-2xl border border-[#2c1e16]/15 bg-[#faf7f3] px-4 py-3 text-xs text-[#2c1e16] focus:border-[#0a5f6c] focus:bg-white focus:outline-none"
+                    className="mt-2.5 w-full rounded-2xl border border-[#2c1e16]/15 bg-[#faf7f3] px-4 py-3 text-xs text-[#2c1e16] focus:border-[#8d374e] focus:bg-white focus:outline-none"
                   />
                 </div>
 
@@ -1703,7 +1703,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                     value={modalItemNote}
                     onChange={(e) => setModalItemNote(e.target.value)}
                     placeholder="Ex.: bilhete de presente, preferência de sabor..."
-                    className="mt-1.5 w-full rounded-2xl border border-[#2c1e16]/15 bg-[#faf7f3] px-4 py-3 text-xs text-[#2c1e16] focus:border-[#0a5f6c] focus:bg-white focus:outline-none"
+                    className="mt-1.5 w-full rounded-2xl border border-[#2c1e16]/15 bg-[#faf7f3] px-4 py-3 text-xs text-[#2c1e16] focus:border-[#8d374e] focus:bg-white focus:outline-none"
                   />
                 </div>
               </div>
@@ -1727,7 +1727,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
            ===================================================== */}
         {selectedSweetModal && (
           <div
-            className="absolute inset-0 z-50 flex items-end justify-center bg-[#0f2428]/50 backdrop-blur-xs"
+            className="absolute inset-0 z-50 flex items-end justify-center bg-[#2b1018]/50 backdrop-blur-xs"
             onClick={() => setSelectedSweetModal(null)}
           >
             <div
@@ -1743,7 +1743,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                   <X className="h-4 w-4" />
                   <span>Cancelar</span>
                 </button>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#0a5f6c]">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#8d374e]">
                   Docinhos de Festa
                 </span>
               </div>
@@ -1786,14 +1786,14 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                           onClick={() => setSweetModalQty(opt.qty)}
                           className={`rounded-2xl border p-3 text-center transition ${
                             active
-                              ? 'border-[#0a5f6c] bg-[#0a5f6c] text-white'
+                              ? 'border-[#8d374e] bg-[#8d374e] text-white'
                               : 'border-[#2c1e16]/12 bg-[#faf7f3] text-[#2c1e16]'
                           }`}
                         >
                           <span className="block text-sm font-extrabold">{opt.qty} un.</span>
                           <span
                             className={`mt-0.5 block text-xs font-semibold ${
-                              active ? 'text-[#f6eed6]' : 'text-[#0a5f6c]'
+                              active ? 'text-[#f6eed6]' : 'text-[#8d374e]'
                             }`}
                           >
                             {formatBRL(opt.price)}
@@ -1825,7 +1825,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                           }
                           className={`inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
                             active
-                              ? 'border-[#0a5f6c] bg-[#0a5f6c] text-white'
+                              ? 'border-[#8d374e] bg-[#8d374e] text-white'
                               : 'border-[#2c1e16]/12 bg-[#faf7f3] text-[#2c1e16]'
                           }`}
                         >
@@ -1840,7 +1840,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                     value={sweetModalNote}
                     onChange={(e) => setSweetModalNote(e.target.value)}
                     placeholder="Divisão de quantidades (ex.: 25 tradicional + 25 ninho)..."
-                    className="mt-2.5 w-full rounded-2xl border border-[#2c1e16]/15 bg-[#faf7f3] px-4 py-3 text-xs text-[#2c1e16] focus:border-[#0a5f6c] focus:bg-white focus:outline-none"
+                    className="mt-2.5 w-full rounded-2xl border border-[#2c1e16]/15 bg-[#faf7f3] px-4 py-3 text-xs text-[#2c1e16] focus:border-[#8d374e] focus:bg-white focus:outline-none"
                   />
                 </div>
               </div>
@@ -1873,7 +1873,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
            ===================================================== */}
         {showSearchModal && (
           <div
-            className="absolute inset-0 z-50 flex items-end justify-center bg-[#0f2428]/50 backdrop-blur-xs"
+            className="absolute inset-0 z-50 flex items-end justify-center bg-[#2b1018]/50 backdrop-blur-xs"
             onClick={() => setShowSearchModal(false)}
           >
             <div
@@ -1892,7 +1892,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                 <p className="enc-editorial-line1 mt-2">Buscar em</p>
                 <h2
                   className="enc-editorial-line2 font-sans"
-                  style={{ ['--enc-highlight' as string]: '#84d4ce' }}
+                  style={{ ['--enc-highlight' as string]: '#f3cdd6' }}
                 >
                   Encomendas
                 </h2>
@@ -1905,7 +1905,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Bolo, banoffee, brigadeiro, morango, caixa..."
-                    className="w-full rounded-[20px] border border-[#2c1e16]/12 bg-[#faf6f1] py-3.5 pr-4 pl-11 text-sm text-[#2c1e16] focus:border-[#0a5f6c] focus:bg-white focus:outline-none"
+                    className="w-full rounded-[20px] border border-[#2c1e16]/12 bg-[#faf6f1] py-3.5 pr-4 pl-11 text-sm text-[#2c1e16] focus:border-[#8d374e] focus:bg-white focus:outline-none"
                   />
                 </div>
               </div>
@@ -1933,12 +1933,12 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                         className="h-16 w-16 shrink-0 rounded-2xl object-cover"
                       />
                       <div className="min-w-0 flex-1">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#0a5f6c]">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#8d374e]">
                           {res.categoryTitle}
                         </span>
                         <p className="truncate text-sm font-extrabold text-[#2c1e16]">{res.title}</p>
                         <p className="truncate text-xs text-[#65554a]">{res.subtitle}</p>
-                        <p className="mt-1 text-xs font-bold text-[#0a5f6c]">{res.priceLabel}</p>
+                        <p className="mt-1 text-xs font-bold text-[#8d374e]">{res.priceLabel}</p>
                       </div>
                     </button>
                   ))
@@ -1953,7 +1953,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
            ===================================================== */}
         {showRulesModal && (
           <div
-            className="absolute inset-0 z-50 flex items-end justify-center bg-[#0f2428]/50 backdrop-blur-xs"
+            className="absolute inset-0 z-50 flex items-end justify-center bg-[#2b1018]/50 backdrop-blur-xs"
             onClick={() => setShowRulesModal(false)}
           >
             <div
@@ -1969,7 +1969,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                   <X className="h-4 w-4" />
                   <span>Fechar</span>
                 </button>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#0a5f6c]">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#8d374e]">
                   Menu Festa
                 </span>
               </div>
@@ -1988,21 +1988,21 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                 <ul className="space-y-2.5 text-xs leading-relaxed text-[#65554a]">
                   {rules.importantNotes.map((note, idx) => (
                     <li key={idx} className="flex items-start gap-2.5">
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0a5f6c]" />
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#8d374e]" />
                       <span>{note}</span>
                     </li>
                   ))}
                 </ul>
 
                 {rules.blockedWeekdays.length > 0 && (
-                  <div className="rounded-2xl bg-[#0a5f6c] px-4 py-3 text-center text-xs font-bold tracking-wide text-white">
+                  <div className="rounded-2xl bg-[#8d374e] px-4 py-3 text-center text-xs font-bold tracking-wide text-white">
                     NÃO PEGAMOS ENCOMENDAS PARA {blockedDaysLabel.toUpperCase()}
                   </div>
                 )}
 
                 {ordersSection.enableCakeBuilder && ordersSection.cakeSizes.length > 0 && (
                   <div className="rounded-2xl border border-[#2c1e16]/10 bg-[#faf7f3] p-4">
-                    <h3 className="font-sans text-xs font-extrabold uppercase tracking-wider text-[#0a5f6c]">
+                    <h3 className="font-sans text-xs font-extrabold uppercase tracking-wider text-[#8d374e]">
                       Guia de Tamanhos (Bolos)
                     </h3>
                     <div className="mt-3 space-y-2">
@@ -2035,7 +2035,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
            ===================================================== */}
         {showBagModal && (
           <div
-            className="absolute inset-0 z-50 flex items-end justify-center bg-[#0f2428]/55 backdrop-blur-xs"
+            className="absolute inset-0 z-50 flex items-end justify-center bg-[#2b1018]/55 backdrop-blur-xs"
             onClick={() => setShowBagModal(false)}
           >
             <div
@@ -2051,7 +2051,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                   <X className="h-4 w-4" />
                   <span>Continuar escolhendo</span>
                 </button>
-                <span className="text-xs font-extrabold text-[#0a5f6c]">
+                <span className="text-xs font-extrabold text-[#8d374e]">
                   Sacola ({bag.length})
                 </span>
               </div>
@@ -2075,7 +2075,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                     </p>
 
                     {submitted.estimatedTotal !== null && (
-                      <div className="mt-4 rounded-2xl border border-[#0a5f6c]/20 bg-[#faf7f3] p-3.5 text-xs">
+                      <div className="mt-4 rounded-2xl border border-[#8d374e]/20 bg-[#faf7f3] p-3.5 text-xs">
                         <p>
                           Valor estimado:{' '}
                           <strong className="text-[#2c1e16]">
@@ -2085,7 +2085,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                         </p>
                         <p className="mt-1">
                           Sinal ({submitted.depositPercent}%):{' '}
-                          <strong className="text-[#0a5f6c]">
+                          <strong className="text-[#8d374e]">
                             {formatBRL((submitted.estimatedTotal * submitted.depositPercent) / 100)}
                           </strong>
                         </p>
@@ -2094,7 +2094,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
 
                     {submitted.syncedWithIntranet && (
                       <p className="mt-3 flex justify-center">
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0a5f6c]/10 px-3.5 py-1 text-xs font-semibold text-[#0a5f6c]">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#8d374e]/10 px-3.5 py-1 text-xs font-semibold text-[#8d374e]">
                           <Sparkles className="h-3.5 w-3.5" />
                           Agenda da cozinha notificada automaticamente
                         </span>
@@ -2106,7 +2106,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                         href={submitted.whatsappUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="btn-dynamic btn-sheen flex w-full items-center justify-center gap-2 rounded-full bg-[#0a5f6c] px-6 py-3.5 text-xs font-extrabold text-white shadow-teal-glow"
+                        className="btn-dynamic btn-sheen flex w-full items-center justify-center gap-2 rounded-full bg-[#8d374e] px-6 py-3.5 text-xs font-extrabold text-white enc-wine-glow"
                       >
                         <MessageCircle className="h-4 w-4" />
                         <span>Confirmar e pagar sinal no WhatsApp</span>
@@ -2125,7 +2125,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                   </div>
                 ) : bag.length === 0 ? (
                   <div className="py-12 text-center">
-                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#faf7f3] text-[#0a5f6c]">
+                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#faf7f3] text-[#8d374e]">
                       <ShoppingBag className="h-6 w-6" />
                     </div>
                     <h3 className="mt-4 text-xl font-semibold text-[#2c1e16]">
@@ -2138,7 +2138,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                     <button
                       type="button"
                       onClick={() => setShowBagModal(false)}
-                      className="mt-5 rounded-full bg-[#0a5f6c] px-6 py-3 text-xs font-bold text-white"
+                      className="mt-5 rounded-full bg-[#8d374e] px-6 py-3 text-xs font-bold text-white"
                     >
                       Explorar catálogo
                     </button>
@@ -2147,7 +2147,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                   <form onSubmit={handleCheckoutSubmit} noValidate className="space-y-5">
                     {/* Itens da sacola */}
                     <div className="space-y-2.5">
-                      <h3 className="font-sans text-xs font-extrabold uppercase tracking-wider text-[#0a5f6c]">
+                      <h3 className="font-sans text-xs font-extrabold uppercase tracking-wider text-[#8d374e]">
                         Itens da sua encomenda
                       </h3>
                       {bag.map((item) => (
@@ -2175,7 +2175,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                             <p className="mt-0.5 text-[11px] leading-snug text-[#65554a]">
                               {item.details}
                             </p>
-                            <p className="mt-1 text-xs font-extrabold text-[#0a5f6c]">
+                            <p className="mt-1 text-xs font-extrabold text-[#8d374e]">
                               {item.price !== null ? formatBRL(item.price) : 'Valor sob consulta'}
                             </p>
                           </div>
@@ -2183,9 +2183,9 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                       ))}
 
                       {bagEstimatedTotal !== null && (
-                        <div className="flex items-center justify-between rounded-2xl border border-[#0a5f6c]/20 bg-[#0a5f6c]/8 px-4 py-3 text-xs">
+                        <div className="flex items-center justify-between rounded-2xl border border-[#8d374e]/20 bg-[#8d374e]/8 px-4 py-3 text-xs">
                           <div>
-                            <span className="block text-[10px] font-bold uppercase tracking-wider text-[#0a5f6c]">
+                            <span className="block text-[10px] font-bold uppercase tracking-wider text-[#8d374e]">
                               Total estimado{bagHasConsultItems ? ' (parcial)' : ''}
                             </span>
                             <span className="text-base font-extrabold text-[#2c1e16]">
@@ -2196,7 +2196,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                             <span className="block text-[10px] text-[#65554a]">
                               Sinal ({rules.depositPercent}%)
                             </span>
-                            <span className="text-sm font-extrabold text-[#0a5f6c]">
+                            <span className="text-sm font-extrabold text-[#8d374e]">
                               {formatBRL(bagDepositValue ?? 0)}
                             </span>
                           </div>
@@ -2206,7 +2206,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
 
                     {/* Agendamento */}
                     <div className="space-y-3 border-t border-[#2c1e16]/8 pt-4">
-                      <h3 className="font-sans text-xs font-extrabold uppercase tracking-wider text-[#0a5f6c]">
+                      <h3 className="font-sans text-xs font-extrabold uppercase tracking-wider text-[#8d374e]">
                         Data, Horário e Retirada
                       </h3>
 
@@ -2223,7 +2223,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                               setDataDesejada(e.target.value);
                               setCheckoutErrors((prev) => ({ ...prev, dataDesejada: '' }));
                             }}
-                            className="mt-1 w-full rounded-xl border border-[#2c1e16]/15 bg-[#faf7f3] px-3 py-2.5 text-xs text-[#2c1e16] focus:border-[#0a5f6c] focus:bg-white focus:outline-none"
+                            className="mt-1 w-full rounded-xl border border-[#2c1e16]/15 bg-[#faf7f3] px-3 py-2.5 text-xs text-[#2c1e16] focus:border-[#8d374e] focus:bg-white focus:outline-none"
                           />
                           {checkoutErrors.dataDesejada && (
                             <p className="mt-1 text-[11px] text-red-700">
@@ -2243,7 +2243,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                               setHorarioDesejado(e.target.value);
                               setCheckoutErrors((prev) => ({ ...prev, horarioDesejado: '' }));
                             }}
-                            className="mt-1 w-full rounded-xl border border-[#2c1e16]/15 bg-[#faf7f3] px-3 py-2.5 text-xs text-[#2c1e16] focus:border-[#0a5f6c] focus:bg-white focus:outline-none"
+                            className="mt-1 w-full rounded-xl border border-[#2c1e16]/15 bg-[#faf7f3] px-3 py-2.5 text-xs text-[#2c1e16] focus:border-[#8d374e] focus:bg-white focus:outline-none"
                           />
                         </div>
                       </div>
@@ -2278,14 +2278,14 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                       {/* Modalidade */}
                       {bagPickupOnly ? (
                         <div className="space-y-2">
-                          <div className="flex items-center justify-between rounded-2xl bg-[#0a5f6c] px-4 py-3 text-xs font-bold text-white">
+                          <div className="flex items-center justify-between rounded-2xl bg-[#8d374e] px-4 py-3 text-xs font-bold text-white">
                             <span className="inline-flex items-center gap-2">
                               <Store className="h-4 w-4" />
                               Retirar na loja (obrigatório para bolos/tortas)
                             </span>
                           </div>
                           <p className="flex items-start gap-1.5 text-[11px] text-[#65554a]">
-                            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0a5f6c]" />
+                            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#8d374e]" />
                             <span>
                               Retirada em <strong>{store.storeAddressShort}</strong>.
                             </span>
@@ -2311,7 +2311,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                                 onClick={() => setModalidade(value)}
                                 className={`flex items-center justify-center gap-1.5 rounded-2xl border px-3 py-3 text-xs font-bold transition ${
                                   active
-                                    ? 'border-[#0a5f6c] bg-[#0a5f6c] text-white'
+                                    ? 'border-[#8d374e] bg-[#8d374e] text-white'
                                     : 'border-[#2c1e16]/12 bg-[#faf7f3] text-[#2c1e16]'
                                 }`}
                               >
@@ -2336,7 +2336,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                               setCheckoutErrors((prev) => ({ ...prev, enderecoEntrega: '' }));
                             }}
                             placeholder="Rua, número, bairro e ponto de referência"
-                            className="mt-1 w-full rounded-xl border border-[#2c1e16]/15 bg-[#faf7f3] px-3.5 py-2.5 text-xs text-[#2c1e16] focus:border-[#0a5f6c] focus:bg-white focus:outline-none"
+                            className="mt-1 w-full rounded-xl border border-[#2c1e16]/15 bg-[#faf7f3] px-3.5 py-2.5 text-xs text-[#2c1e16] focus:border-[#8d374e] focus:bg-white focus:outline-none"
                           />
                           {checkoutErrors.enderecoEntrega && (
                             <p className="mt-1 text-[11px] text-red-700">
@@ -2349,7 +2349,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
 
                     {/* Dados do Cliente */}
                     <div className="space-y-3 border-t border-[#2c1e16]/8 pt-4">
-                      <h3 className="font-sans text-xs font-extrabold uppercase tracking-wider text-[#0a5f6c]">
+                      <h3 className="font-sans text-xs font-extrabold uppercase tracking-wider text-[#8d374e]">
                         Seus Dados
                       </h3>
 
@@ -2366,7 +2366,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                               setCheckoutErrors((prev) => ({ ...prev, clienteNome: '' }));
                             }}
                             placeholder="Como podemos te chamar?"
-                            className="mt-1 w-full rounded-xl border border-[#2c1e16]/15 bg-[#faf7f3] px-3.5 py-2.5 text-xs text-[#2c1e16] focus:border-[#0a5f6c] focus:bg-white focus:outline-none"
+                            className="mt-1 w-full rounded-xl border border-[#2c1e16]/15 bg-[#faf7f3] px-3.5 py-2.5 text-xs text-[#2c1e16] focus:border-[#8d374e] focus:bg-white focus:outline-none"
                           />
                           {checkoutErrors.clienteNome && (
                             <p className="mt-1 text-[11px] text-red-700">
@@ -2388,7 +2388,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                               setCheckoutErrors((prev) => ({ ...prev, clienteWhatsapp: '' }));
                             }}
                             placeholder="(35) 99999-9999"
-                            className="mt-1 w-full rounded-xl border border-[#2c1e16]/15 bg-[#faf7f3] px-3.5 py-2.5 text-xs text-[#2c1e16] focus:border-[#0a5f6c] focus:bg-white focus:outline-none"
+                            className="mt-1 w-full rounded-xl border border-[#2c1e16]/15 bg-[#faf7f3] px-3.5 py-2.5 text-xs text-[#2c1e16] focus:border-[#8d374e] focus:bg-white focus:outline-none"
                           />
                           {checkoutErrors.clienteWhatsapp && (
                             <p className="mt-1 text-[11px] text-red-700">
@@ -2407,7 +2407,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                           value={observacoesGerais}
                           onChange={(e) => setObservacoesGerais(e.target.value)}
                           placeholder="Recado para nossa equipe ou restrição alimentar..."
-                          className="mt-1 w-full resize-none rounded-xl border border-[#2c1e16]/15 bg-[#faf7f3] px-3.5 py-2.5 text-xs text-[#2c1e16] focus:border-[#0a5f6c] focus:bg-white focus:outline-none"
+                          className="mt-1 w-full resize-none rounded-xl border border-[#2c1e16]/15 bg-[#faf7f3] px-3.5 py-2.5 text-xs text-[#2c1e16] focus:border-[#8d374e] focus:bg-white focus:outline-none"
                         />
                       </div>
                     </div>
@@ -2415,7 +2415,7 @@ export function EncomendasPage({ onNavigateHome }: EncomendasPageProps) {
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="btn-dynamic btn-sheen flex w-full items-center justify-center gap-2 rounded-full bg-[#0a5f6c] px-6 py-4 text-sm font-extrabold text-white shadow-teal-glow hover:bg-[#074953] disabled:opacity-60"
+                      className="btn-dynamic btn-sheen flex w-full items-center justify-center gap-2 rounded-full bg-[#8d374e] px-6 py-4 text-sm font-extrabold text-white enc-wine-glow hover:bg-[#6b2638] disabled:opacity-60"
                     >
                       {isSubmitting ? (
                         <>
