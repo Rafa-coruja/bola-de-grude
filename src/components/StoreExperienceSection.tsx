@@ -1,4 +1,4 @@
-import { Coffee, Dice5, HeartHandshake, Star } from 'lucide-react';
+import { Coffee, Dice5, ExternalLink, HeartHandshake, Star } from 'lucide-react';
 import { useSiteContent } from '../context/SiteContentContext';
 import type { ExperiencePillar } from '../types/siteContent';
 import { Reveal } from './Reveal';
@@ -109,42 +109,100 @@ export function StoreExperienceSection() {
                 </h3>
               </div>
 
-              <div className="inline-flex items-center gap-3 rounded-2xl border border-[#2c1e16]/10 bg-[#faf8f5] px-4 py-2.5">
-                <div className="flex items-center gap-0.5 text-[#c59b27]" aria-label="5 de 5 estrelas">
+              <a
+                href={store.googleMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex items-center gap-3 rounded-2xl border border-[#2c1e16]/10 bg-[#faf8f5] px-4 py-2.5 transition-all hover:border-[#0a5f6c]/35 hover:bg-white hover:shadow-sm"
+                title="Ver todas as avaliações no Google Maps"
+              >
+                <div
+                  className="flex items-center gap-0.5 text-[#c59b27]"
+                  aria-label={`${store.googleRating} de 5 estrelas no Google`}
+                >
                   {Array.from({ length: 5 }).map((_, index) => (
                     <Star key={index} className="h-4 w-4 fill-current" />
                   ))}
                 </div>
                 <div className="text-xs">
                   <span className="font-bold text-[#2c1e16]">{store.googleRating} no Google</span>
-                  <span className="text-[#65554a]"> • +{store.googleReviewsCount} avaliações</span>
+                  <span className="text-[#65554a]">
+                    {' '}
+                    • {store.googleReviewsLastSync ? '' : '+'}
+                    {store.googleReviewsCount} avaliações
+                  </span>
                 </div>
-              </div>
+                <ExternalLink className="h-3.5 w-3.5 text-[#0a5f6c] opacity-70 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
+              </a>
             </div>
           </Reveal>
 
           <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {experienceSection.reviews.map((review, index) => (
-              <Reveal key={review.id} direction="up" delayMs={index * 110}>
-                <figure className="flex h-full flex-col justify-between rounded-3xl border border-[#2c1e16]/8 bg-[#faf8f5] p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-editorial">
-                  <div>
-                    <div className="flex items-center gap-0.5 text-[#c59b27]">
-                      {Array.from({ length: review.rating }).map((_, starIdx) => (
-                        <Star key={starIdx} className="h-3.5 w-3.5 fill-current" />
-                      ))}
+            {experienceSection.reviews.map((review, index) => {
+              const safeRating = Math.min(5, Math.max(1, Math.round(review.rating || 5)));
+              const initial = (review.author || 'C').trim().charAt(0).toUpperCase();
+              return (
+                <Reveal key={review.id} direction="up" delayMs={index * 110}>
+                  <figure className="flex h-full flex-col justify-between rounded-3xl border border-[#2c1e16]/8 bg-[#faf8f5] p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-editorial">
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <div
+                          className="flex items-center gap-0.5 text-[#c59b27]"
+                          aria-label={`${safeRating} de 5 estrelas`}
+                        >
+                          {Array.from({ length: 5 }).map((_, starIdx) => (
+                            <Star
+                              key={starIdx}
+                              className={`h-3.5 w-3.5 ${
+                                starIdx < safeRating
+                                  ? 'fill-current text-[#c59b27]'
+                                  : 'text-[#2c1e16]/20'
+                              }`}
+                            />
+                          ))}
+                        </div>
+                        {review.reviewUrl && (
+                          <a
+                            href={review.reviewUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0a5f6c] hover:underline"
+                          >
+                            <span>Google</span>
+                            <ExternalLink className="h-3 w-3" />
+                          </a>
+                        )}
+                      </div>
+                      <blockquote className="mt-4 text-sm leading-relaxed text-[#2c1e16]/90">
+                        {review.text?.trim()
+                          ? `“${review.text}”`
+                          : `Avaliação com ${safeRating} estrelas no Google.`}
+                      </blockquote>
                     </div>
-                    <blockquote className="mt-4 text-sm leading-relaxed text-[#2c1e16]/90">
-                      “{review.text}”
-                    </blockquote>
-                  </div>
 
-                  <figcaption className="mt-6 border-t border-[#2c1e16]/8 pt-4">
-                    <p className="text-sm font-bold text-[#2c1e16]">{review.author}</p>
-                    <p className="text-xs text-[#65554a]">{review.context}</p>
-                  </figcaption>
-                </figure>
-              </Reveal>
-            ))}
+                    <figcaption className="mt-6 flex items-center gap-3 border-t border-[#2c1e16]/8 pt-4">
+                      {review.authorPhotoUrl ? (
+                        <img
+                          src={review.authorPhotoUrl}
+                          alt={review.author}
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                          className="h-9 w-9 shrink-0 rounded-full object-cover ring-1 ring-[#2c1e16]/10"
+                        />
+                      ) : (
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0a5f6c]/12 text-xs font-bold text-[#0a5f6c]">
+                          {initial}
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-bold text-[#2c1e16]">{review.author}</p>
+                        <p className="truncate text-xs text-[#65554a]">{review.context}</p>
+                      </div>
+                    </figcaption>
+                  </figure>
+                </Reveal>
+              );
+            })}
           </div>
         </div>
       </div>
