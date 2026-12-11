@@ -80,7 +80,7 @@ export function App() {
       ) : route === 'encomendas' ? (
         <Suspense
           fallback={
-            <div className="flex min-h-screen items-center justify-center bg-[#0a5f6c]">
+            <div className="flex min-h-screen items-center justify-center bg-[#8d374e]">
               <Loader2 className="h-8 w-8 animate-spin text-white" />
             </div>
           }
