@@ -1,7 +1,11 @@
 import { ExternalLink, ShoppingBag } from 'lucide-react';
 import { useSiteContent } from '../context/SiteContentContext';
 
-export function MobileActionBar() {
+interface MobileActionBarProps {
+  onOpenEncomendas?: () => void;
+}
+
+export function MobileActionBar({ onOpenEncomendas }: MobileActionBarProps) {
   const { content } = useSiteContent();
 
   return (
@@ -22,7 +26,13 @@ export function MobileActionBar() {
         </a>
 
         <a
-          href="#encomendas"
+          href="/encomendas"
+          onClick={(e) => {
+            if (onOpenEncomendas && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+              e.preventDefault();
+              onOpenEncomendas();
+            }
+          }}
           className="btn-dynamic inline-flex items-center justify-center gap-1.5 rounded-full border border-[#0a5f6c]/25 bg-white px-4 py-3 text-xs font-bold text-[#2c1e16] active:bg-[#f4efe8]"
         >
           <ShoppingBag className="h-3.5 w-3.5 text-[#0a5f6c]" />

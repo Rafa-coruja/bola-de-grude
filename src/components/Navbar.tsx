@@ -2,7 +2,11 @@ import { useEffect, useState } from 'react';
 import { ExternalLink, ShoppingBag } from 'lucide-react';
 import { useSiteContent } from '../context/SiteContentContext';
 
-export function Navbar() {
+interface NavbarProps {
+  onOpenEncomendas?: () => void;
+}
+
+export function Navbar({ onOpenEncomendas }: NavbarProps) {
   const { content } = useSiteContent();
   const [scrolled, setScrolled] = useState(false);
 
@@ -74,7 +78,13 @@ export function Navbar() {
           </a>
 
           <a
-            href="#encomendas"
+            href="/encomendas"
+            onClick={(e) => {
+              if (onOpenEncomendas && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+                e.preventDefault();
+                onOpenEncomendas();
+              }
+            }}
             className={`btn-dynamic btn-sheen group inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-semibold sm:px-5 sm:py-2.5 sm:text-sm ${
               scrolled
                 ? 'bg-[#0a5f6c] text-white hover:bg-[#074953] shadow-sm'

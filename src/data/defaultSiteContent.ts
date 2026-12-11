@@ -26,6 +26,8 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     openWeekdays: [2, 3, 4, 5, 6],
     googleRating: storeConfig.googleRating,
     googleReviewsCount: storeConfig.googleReviewsCount,
+    googlePlaceId: '',
+    googleReviewsLastSync: '',
   },
   hero: {
     headlinePrefix: 'O doce encontro do seu dia em',
@@ -110,6 +112,8 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
       'Bolos artesanais montados no nosso padrão, docinhos de festa, tortas inteiras e caixas de presente. Escolha os detalhes e envie direto para a nossa produção e WhatsApp.',
     enableCakeBuilder: true,
     enablePartySweets: true,
+    cakeCoverImage: '/images/encomendas/bolo-festa.webp',
+    sweetsCoverImage: '/images/encomendas/caixa-brigadeiros.webp',
     cakeSizes: [
       {
         id: 'p',
@@ -178,6 +182,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
         price25: 60,
         price50: 110,
         price100: 180,
+        image: '/images/produtos/brigadeiros.jpg',
       },
       {
         id: 'brigadeiros-especiais',
@@ -187,6 +192,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
         price25: 75,
         price50: 137.5,
         price100: 250,
+        image: '/images/encomendas/doces-especiais.webp',
       },
     ],
     miniPopcorn: {
@@ -195,6 +201,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
       unitPrice: 7,
       minQty: 15,
       description: 'Pacotinhos artesanais perfeitos para lembrancinhas e mesa de festa.',
+      image: '/images/produtos/palha-italiana.jpg',
     },
     customCategories: [
       {
@@ -202,6 +209,8 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
         name: 'Torta Inteira',
         description: 'Tortas geladas e cremosas da vitrine preparadas inteiras sob encomenda.',
         pickupOnly: true,
+        enabled: true,
+        coverImage: '/images/encomendas/torta-morango.webp',
         items: [
           'Torta Cremosa de Morango com Ninho e Nutella',
           'Torta Banoffee Artesanal',
@@ -210,6 +219,50 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
           'Torta de Café com Doce de Leite',
           'Torta de Prestígio',
           'Torta de Ovomaltine ou Alpino',
+        ],
+        visualItems: [
+          {
+            id: 'torta-morango',
+            name: 'Torta Cremosa de Morango com Ninho e Nutella',
+            description: 'Morangos frescos selecionados, creme aveludado de Ninho e camadas de Nutella.',
+            image: '/images/encomendas/torta-morango.webp',
+          },
+          {
+            id: 'torta-banoffee',
+            name: 'Torta Banoffee Artesanal',
+            description: 'Base crocante amanteigada, doce de leite cremoso, bananas frescas e chantilly leve.',
+            image: '/images/encomendas/torta-banoffee.webp',
+          },
+          {
+            id: 'torta-tres-mousses',
+            name: 'Torta Três Mousses com Ganache',
+            description: 'Camadas equilibradas de mousse meio amargo, ao leite e chocolate branco com ganache.',
+            image: '/images/encomendas/torta-tres-mousses.webp',
+          },
+          {
+            id: 'torta-limao',
+            name: 'Torta de Limão Siciliano com Frutas Vermelhas',
+            description: 'Creme cítrico suave de limão siciliano com toque fresco e merengue tostado.',
+            image: '/images/encomendas/torta-limao.webp',
+          },
+          {
+            id: 'torta-cafe',
+            name: 'Torta de Café com Doce de Leite',
+            description: 'Sabor marcante do café do Sul de Minas harmonizado com doce de leite artesanal.',
+            image: '/images/encomendas/torta-cafe-doce-leite.webp',
+          },
+          {
+            id: 'torta-prestigio',
+            name: 'Torta de Prestígio',
+            description: 'Chocolate intenso com recheio úmido de coco cremoso e cobertura brilhante.',
+            image: '/images/encomendas/torta-prestigio.webp',
+          },
+          {
+            id: 'torta-ovomaltine',
+            name: 'Torta de Ovomaltine ou Alpino',
+            description: 'Creme chocolatudo com crocância de Ovomaltine ou mousse aveludada de Alpino.',
+            image: '/images/encomendas/torta-brownie.webp',
+          },
         ],
         sizes: [
           'Aro 15 cm (10 a 13 fatias)',
@@ -222,11 +275,39 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
         name: 'Caixa de Presente',
         description: 'Caixas afetivas prontas para presentear quem você ama.',
         pickupOnly: false,
+        enabled: true,
+        coverImage: '/images/encomendas/caixa-brigadeiros.webp',
         items: [
           'Caixa Presente de Brigadeiros Artesanais (6, 12 ou 20 un.)',
           'Caixa Especial de Bombons de Morango',
           'Caixa Mix Afetivo (Palha Italiana + Brigadeiros + Trufas)',
           'Bandeja da Felicidade para Presentear',
+        ],
+        visualItems: [
+          {
+            id: 'cx-brigadeiros',
+            name: 'Caixa Presente de Brigadeiros Artesanais (6, 12 ou 20 un.)',
+            description: 'Embalagem presenteável com seleção dos nossos brigadeiros de panela.',
+            image: '/images/encomendas/caixa-brigadeiros.webp',
+          },
+          {
+            id: 'cx-bombom-morango',
+            name: 'Caixa Especial de Bombons de Morango',
+            description: 'Morangos frescos envoltos em brigadeiro branco cremoso e casquinha de chocolate.',
+            image: '/images/produtos/bombom-morango.jpg',
+          },
+          {
+            id: 'cx-mix-afetivo',
+            name: 'Caixa Mix Afetivo (Palha Italiana + Brigadeiros + Trufas)',
+            description: 'Combinação variada dos clássicos mais pedidos da casa, pronta para presentear.',
+            image: '/images/produtos/palha-italiana.jpg',
+          },
+          {
+            id: 'cx-bandeja-felicidade',
+            name: 'Bandeja da Felicidade para Presentear',
+            description: 'Nossa bandeja recheada com camadas cremosas, brownie, frutas e cobertura especial.',
+            image: '/images/encomendas/bandeja-felicidade.webp',
+          },
         ],
         sizes: ['1 caixa presenteável', '2 a 4 caixas', '5 ou mais caixas (brinde coletivo)'],
       },
@@ -235,11 +316,39 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
         name: 'Catálogo Sazonal (Natal/Páscoa)',
         description: 'Edições limitadas para datas comemorativas.',
         pickupOnly: false,
+        enabled: true,
+        coverImage: '/images/encomendas/chocotone-trufado.webp',
         items: [
           'Chocotone Trufado / Torta Chocotone',
           'Guirlanda de Brownie ou Sobremesa na Taça',
           'Ovos de Colher & Kits de Páscoa Artesanais',
           'Lembrancinhas Sazonais Personalizadas',
+        ],
+        visualItems: [
+          {
+            id: 'saz-chocotone',
+            name: 'Chocotone Trufado / Torta Chocotone',
+            description: 'Massa macia super recheada com trufa cremosa e cobertura generosa.',
+            image: '/images/encomendas/chocotone-trufado.webp',
+          },
+          {
+            id: 'saz-guirlanda',
+            name: 'Guirlanda de Brownie ou Sobremesa na Taça',
+            description: 'Brownie intenso decorado em formato festivo com brigadeiros e morangos.',
+            image: '/images/encomendas/guirlanda-brownie.webp',
+          },
+          {
+            id: 'saz-pascoa',
+            name: 'Ovos de Colher & Kits de Páscoa Artesanais',
+            description: 'Casca de chocolate nobre recheada com os sabores assinatura da casa.',
+            image: '/images/encomendas/doces-especiais.webp',
+          },
+          {
+            id: 'saz-lembrancinhas',
+            name: 'Lembrancinhas Sazonais Personalizadas',
+            description: 'Opções delicadas para presentear amigos, familiares ou equipes.',
+            image: '/images/produtos/palha-italiana.jpg',
+          },
         ],
         sizes: ['1 unidade', '2 a 4 unidades', '5 ou mais itens'],
       },
@@ -248,10 +357,32 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
         name: 'Outro Pedido Especial',
         description: 'Coffee breaks, sobremesas na travessa ou combinações sob consulta.',
         pickupOnly: false,
+        enabled: true,
+        coverImage: '/images/produtos/taca-merengue.jpg',
         items: [
           'Pedido Corporativo / Coffee Break em Muzambinho',
           'Sobremesa na Travessa para Almoço em Família',
           'Encomenda Especial Sob Consulta',
+        ],
+        visualItems: [
+          {
+            id: 'outro-coffee',
+            name: 'Pedido Corporativo / Coffee Break em Muzambinho',
+            description: 'Pão de queijo mineiro, doces artesanais e cafés especiais para sua reunião.',
+            image: '/images/produtos/pao-de-queijo.jpg',
+          },
+          {
+            id: 'outro-travessa',
+            name: 'Sobremesa na Travessa para Almoço em Família',
+            description: 'Merengue de morango, pavê ou banoffee montados em tamanho família.',
+            image: '/images/produtos/taca-merengue.jpg',
+          },
+          {
+            id: 'outro-consulta',
+            name: 'Encomenda Especial Sob Consulta',
+            description: 'Conte sua ideia para nossa equipe e montamos uma proposta sob medida.',
+            image: '/images/produtos/grand-gateau.jpg',
+          },
         ],
         sizes: ['Até 15 pessoas', '15 a 30 pessoas', 'Acima de 30 pessoas'],
       },

@@ -3,7 +3,11 @@ import { ArrowDownRight, ChevronDown, Clock, ExternalLink, MapPin, Sparkles } fr
 import { useSiteContent } from '../context/SiteContentContext';
 import { getStoreOpenStatus } from '../utils/formatters';
 
-export function HeroSection() {
+interface HeroSectionProps {
+  onOpenEncomendas?: () => void;
+}
+
+export function HeroSection({ onOpenEncomendas }: HeroSectionProps) {
   const { content } = useSiteContent();
   const status = useMemo(() => getStoreOpenStatus(content.store), [content.store]);
 
@@ -101,7 +105,13 @@ export function HeroSection() {
             </a>
 
             <a
-              href="#encomendas"
+              href="/encomendas"
+              onClick={(e) => {
+                if (onOpenEncomendas && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+                  e.preventDefault();
+                  onOpenEncomendas();
+                }
+              }}
               className="btn-dynamic group inline-flex items-center justify-center gap-2 rounded-full border border-white/45 bg-[#074953]/45 px-8 py-4 text-sm font-semibold text-white backdrop-blur-md hover:border-white/80 hover:bg-[#0a5f6c]/70 sm:text-base"
             >
               <span>{content.hero.secondaryCtaLabel}</span>

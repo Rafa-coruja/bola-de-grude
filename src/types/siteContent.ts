@@ -13,6 +13,10 @@ export interface CustomerReview {
   context: string;
   rating: number;
   text: string;
+  authorPhotoUrl?: string;
+  relativeTime?: string;
+  reviewUrl?: string;
+  source?: 'google' | 'manual';
 }
 
 export interface ExperiencePillar {
@@ -56,6 +60,7 @@ export interface PartySweetTier {
   price25: number; // Total para 25 un
   price50: number; // Total para 50 un
   price100: number; // Total para 100 un
+  image?: string;
 }
 
 export interface MiniPopcornConfig {
@@ -64,6 +69,15 @@ export interface MiniPopcornConfig {
   unitPrice: number;
   minQty: number;
   description: string;
+  image?: string;
+}
+
+export interface CustomOrderItem {
+  id: string;
+  name: string;
+  description?: string;
+  image?: string;
+  price?: number;
 }
 
 export interface CustomOrderCategory {
@@ -71,7 +85,10 @@ export interface CustomOrderCategory {
   name: string; // Ex.: "Torta Inteira", "Caixa de Presente", "Catálogo Sazonal (Natal/Páscoa)"
   description: string;
   pickupOnly: boolean; // true para tortas inteiras
+  enabled: boolean; // true = disponível no site; false = oculta no formulário de encomendas
+  coverImage?: string;
   items: string[];
+  visualItems?: CustomOrderItem[];
   sizes: string[];
 }
 
@@ -110,6 +127,8 @@ export interface SiteContent {
     openWeekdays: number[]; // Ex.: [2, 3, 4, 5, 6]
     googleRating: string;
     googleReviewsCount: number;
+    googlePlaceId?: string;
+    googleReviewsLastSync?: string;
   };
   hero: {
     headlinePrefix: string;
@@ -133,6 +152,8 @@ export interface SiteContent {
     subtitle: string;
     enableCakeBuilder: boolean;
     enablePartySweets: boolean;
+    cakeCoverImage?: string;
+    sweetsCoverImage?: string;
     cakeSizes: CakeSizeOption[];
     cakeBatters: string[];
     cakeFillings: CakeFillingOption[];
