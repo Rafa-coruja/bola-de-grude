@@ -13,11 +13,13 @@ import {
   Lock,
   LogOut,
   Plus,
+  RefreshCw,
   RotateCcw,
   Save,
   Settings,
   ShieldCheck,
   Sparkles,
+  Star,
   Store,
   Trash2,
 } from 'lucide-react';
@@ -57,7 +59,13 @@ export function AdminPage() {
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [syncingGoogle, setSyncingGoogle] = useState(false);
+  const [googleSyncInfo, setGoogleSyncInfo] = useState<{
+    type: 'success' | 'warning' | 'error';
+    text: string;
+  } | null>(null);
 
+  // Sincroniza rascunho quando conteúdo remoto carrega (se usuário ainda não editou)
   useEffect(() => {
     if (!dirty) {
       setDraft(content);
@@ -146,6 +154,92 @@ export function AdminPage() {
     });
   }
 
+  async function handleSyncGoogleReviews() {
+    setSyncingGoogle(true);
+    setGoogleSyncInfo(null);
+    try {
+      const { data, error } = await supabase.functions.invoke<{
+        ok: boolean;
+        missingSecret?: boolean;
+        error?: string;
+        placeId?: string;
+        placeName?: string;
+        googleRating?: string;
+        googleReviewsCount?: number;
+        googleMapsUrl?: string | null;
+        syncedAt?: string;
+        reviews?: SiteContent['experienceSection']['reviews'];
+      }>('sync-google-reviews', {
+        body: {
+          placeId: draft.store.googlePlaceId?.trim() || undefined,
+          query: `${draft.store.storeName}, ${draft.store.storeAddress}`,
+        },
+      });
+
+      if (error) {
+        setGoogleSyncInfo({
+          type: 'error',
+          text:
+            error.message ||
+            'Não foi possível conectar à função de sincronização do Google. Tente novamente.',
+        });
+        return;
+      }
+
+      if (!data?.ok) {
+        setGoogleSyncInfo({
+          type: data?.missingSecret ? 'warning' : 'error',
+          text:
+            data?.error ||
+            'Não foi possível sincronizar as avaliações reais do Google no momento.',
+        });
+        return;
+      }
+
+      const importedReviews = Array.isArray(data.reviews) ? data.reviews : [];
+
+      updateDraft((prev) => ({
+        ...prev,
+        store: {
+          ...prev.store,
+          googlePlaceId: data.placeId || prev.store.googlePlaceId,
+          googleRating: data.googleRating || prev.store.googleRating,
+          googleReviewsCount:
+            typeof data.googleReviewsCount === 'number' && data.googleReviewsCount > 0
+              ? data.googleReviewsCount
+              : prev.store.googleReviewsCount,
+          googleMapsUrl: data.googleMapsUrl || prev.store.googleMapsUrl,
+          googleReviewsLastSync: data.syncedAt || new Date().toISOString(),
+        },
+        experienceSection: {
+          ...prev.experienceSection,
+          reviews: importedReviews.length > 0 ? importedReviews : prev.experienceSection.reviews,
+        },
+      }));
+
+      setGoogleSyncInfo({
+        type: 'success',
+        text:
+          importedReviews.length > 0
+            ? `Sincronizado com "${data.placeName}"! Nota ${data.googleRating} (${data.googleReviewsCount} avaliações) e ${importedReviews.length} depoimentos reais importados. Clique em "Salvar alterações" para publicar.`
+            : `Sincronizado com "${data.placeName}" (nota ${data.googleRating}, ${data.googleReviewsCount} avaliações), mas o Google não retornou textos de avaliação para essa ficha.`,
+      });
+    } catch (err) {
+      setGoogleSyncInfo({
+        type: 'error',
+        text:
+          err instanceof Error
+            ? err.message
+            : 'Erro inesperado ao buscar avaliações do Google.',
+      });
+    } finally {
+      setSyncingGoogle(false);
+    }
+  }
+
+  /* =================================================
+     TELA DE CARREGAMENTO / LOGIN
+     ================================================= */
   if (authLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#faf8f5]">
@@ -255,6 +349,7 @@ export function AdminPage() {
 
   return (
     <div className="min-h-screen bg-[#faf8f5] text-[#2c1e16] pb-20">
+      {/* Barra superior fixa do Admin */}
       <header className="sticky top-0 z-40 border-b border-[#2c1e16]/10 bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
@@ -275,6 +370,16 @@ export function AdminPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <a
+              href="/encomendas"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#0a5f6c]/25 bg-[#0a5f6c]/6 px-3.5 py-2 text-xs font-bold text-[#0a5f6c] hover:bg-[#0a5f6c]/12"
+            >
+              <span>Ver encomendas</span>
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+
             <a
               href="/"
               target="_blank"
@@ -327,6 +432,7 @@ export function AdminPage() {
           </div>
         </div>
 
+        {/* Menu de abas */}
         <div className="mx-auto max-w-7xl overflow-x-auto px-4 sm:px-6">
           <nav className="flex gap-1.5 pb-2.5">
             {navItems.map(({ id, label, icon: Icon }) => {
@@ -351,6 +457,7 @@ export function AdminPage() {
         </div>
       </header>
 
+      {/* Conteúdo Principal */}
       <main className="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
         {toast && (
           <div
@@ -369,6 +476,7 @@ export function AdminPage() {
           </div>
         )}
 
+        {/* ==================== ABA 1: ABERTURA (HERO) & LOJA ==================== */}
         {activeTab === 'hero' && (
           <div className="space-y-6">
             <div className="rounded-3xl border border-[#2c1e16]/10 bg-white p-5 sm:p-6 space-y-5">
@@ -486,6 +594,7 @@ export function AdminPage() {
               </div>
             </div>
 
+            {/* Dados gerais da loja, links e horário */}
             <div className="rounded-3xl border border-[#2c1e16]/10 bg-white p-5 sm:p-6 space-y-5">
               <div>
                 <h2 className="text-xl font-semibold text-[#2c1e16]">
@@ -810,6 +919,7 @@ export function AdminPage() {
           </div>
         )}
 
+        {/* ==================== ABA 2: OS CLÁSSICOS (VITRINE) ==================== */}
         {activeTab === 'classicos' && (
           <div className="space-y-6">
             <div className="rounded-3xl border border-[#2c1e16]/10 bg-white p-5 sm:p-6 space-y-4">
@@ -1023,6 +1133,7 @@ export function AdminPage() {
           </div>
         )}
 
+        {/* ==================== ABAS 3, 4, 5, 6: ENCOMENDAS ==================== */}
         {(activeTab === 'bolos' ||
           activeTab === 'docinhos' ||
           activeTab === 'categorias' ||
@@ -1036,8 +1147,10 @@ export function AdminPage() {
           />
         )}
 
+        {/* ==================== ABA 7: CLUBE DOCE, EXPERIÊNCIA & AVALIAÇÕES ==================== */}
         {activeTab === 'experiencia' && (
           <div className="space-y-6">
+            {/* Clube Doce */}
             <div className="rounded-3xl border border-[#2c1e16]/10 bg-white p-5 sm:p-6 space-y-4">
               <h2 className="text-xl font-semibold text-[#2c1e16]">Clube Doce (Aniversariantes)</h2>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -1100,6 +1213,7 @@ export function AdminPage() {
               </div>
             </div>
 
+            {/* A Experiência na Loja */}
             <div className="rounded-3xl border border-[#2c1e16]/10 bg-white p-5 sm:p-6 space-y-5">
               <h2 className="text-xl font-semibold text-[#2c1e16]">A Experiência na Loja</h2>
 
@@ -1186,11 +1300,18 @@ export function AdminPage() {
               </div>
             </div>
 
-            <div className="rounded-3xl border border-[#2c1e16]/10 bg-white p-5 sm:p-6 space-y-4">
+            {/* Avaliações */}
+            <div className="rounded-3xl border border-[#2c1e16]/10 bg-white p-5 sm:p-6 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-xl font-semibold text-[#2c1e16]">
-                  Prova Social &amp; Avaliações no Google
-                </h2>
+                <div>
+                  <h2 className="text-xl font-semibold text-[#2c1e16]">
+                    Prova Social &amp; Avaliações no Google
+                  </h2>
+                  <p className="text-xs text-[#65554a]">
+                    Sincronize automaticamente a nota, quantidade e depoimentos reais direto da sua
+                    ficha do Google Maps.
+                  </p>
+                </div>
                 <button
                   type="button"
                   onClick={() =>
@@ -1206,16 +1327,81 @@ export function AdminPage() {
                             context: 'Avaliação no Google • Muzambinho',
                             rating: 5,
                             text: 'Depoimento real do cliente...',
+                            source: 'manual',
                           },
                         ],
                       },
                     }))
                   }
-                  className="inline-flex items-center gap-1 rounded-full bg-[#0a5f6c] px-4 py-2 text-xs font-bold text-white"
+                  className="inline-flex items-center gap-1 rounded-full border border-[#2c1e16]/15 bg-[#faf8f5] px-4 py-2 text-xs font-bold text-[#2c1e16] hover:bg-[#f4efe8]"
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  <span>Adicionar avaliação</span>
+                  <span>Adicionar manual</span>
                 </button>
+              </div>
+
+              {/* Bloco de Sincronização Real com Google Places API */}
+              <div className="rounded-2xl border border-[#0a5f6c]/20 bg-[#0a5f6c]/5 p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-extrabold uppercase tracking-wider text-[#0a5f6c]">
+                      Sincronização Real (Google Maps / Places API)
+                    </p>
+                    <p className="mt-0.5 text-xs text-[#65554a]">
+                      {draft.store.googleReviewsLastSync
+                        ? `Última sincronização real: ${new Date(
+                            draft.store.googleReviewsLastSync
+                          ).toLocaleString('pt-BR')}`
+                        : 'Clique no botão para importar a nota e as avaliações reais da Bola de Grude no Google.'}
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={syncingGoogle}
+                    onClick={() => void handleSyncGoogleReviews()}
+                    className="btn-dynamic inline-flex items-center gap-2 rounded-full bg-[#0a5f6c] px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#074953] disabled:opacity-60"
+                  >
+                    <RefreshCw className={`h-3.5 w-3.5 ${syncingGoogle ? 'animate-spin' : ''}`} />
+                    <span>
+                      {syncingGoogle
+                        ? 'Buscando no Google...'
+                        : 'Sincronizar avaliações reais do Google'}
+                    </span>
+                  </button>
+                </div>
+
+                <div>
+                  <label className={labelClass}>
+                    Google Place ID (opcional — se vazio, busca automaticamente pelo endereço)
+                  </label>
+                  <input
+                    type="text"
+                    value={draft.store.googlePlaceId ?? ''}
+                    onChange={(e) =>
+                      updateDraft((prev) => ({
+                        ...prev,
+                        store: { ...prev.store, googlePlaceId: e.target.value },
+                      }))
+                    }
+                    placeholder="Ex.: ChIJ... (preenchido automaticamente após a 1ª sincronização)"
+                    className={inputClass}
+                  />
+                </div>
+
+                {googleSyncInfo && (
+                  <div
+                    className={`rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed font-medium ${
+                      googleSyncInfo.type === 'success'
+                        ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+                        : googleSyncInfo.type === 'warning'
+                          ? 'border-amber-200 bg-amber-50 text-amber-950'
+                          : 'border-red-200 bg-red-50 text-red-900'
+                    }`}
+                  >
+                    {googleSyncInfo.text}
+                  </div>
+                )}
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -1258,10 +1444,52 @@ export function AdminPage() {
                     key={rev.id}
                     className="rounded-2xl border border-[#2c1e16]/10 bg-[#faf8f5] p-4 space-y-3"
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-[#0a5f6c]">
-                        Avaliação #{idx + 1}
-                      </span>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-bold text-[#0a5f6c]">
+                          Avaliação #{idx + 1}
+                        </span>
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                            rev.source === 'google'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-[#2c1e16]/10 text-[#65554a]'
+                          }`}
+                        >
+                          {rev.source === 'google' ? 'Google Real' : 'Manual'}
+                        </span>
+                        <div className="inline-flex items-center gap-0.5 text-[#c59b27]">
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <button
+                              key={star}
+                              type="button"
+                              onClick={() =>
+                                updateDraft((prev) => {
+                                  const next = [...prev.experienceSection.reviews];
+                                  next[idx] = { ...rev, rating: star };
+                                  return {
+                                    ...prev,
+                                    experienceSection: {
+                                      ...prev.experienceSection,
+                                      reviews: next,
+                                    },
+                                  };
+                                })
+                              }
+                              title={`${star} estrela${star > 1 ? 's' : ''}`}
+                              className="p-0.5"
+                            >
+                              <Star
+                                className={`h-3.5 w-3.5 ${
+                                  star <= rev.rating
+                                    ? 'fill-current text-[#c59b27]'
+                                    : 'text-[#2c1e16]/20'
+                                }`}
+                              />
+                            </button>
+                          ))}
+                        </div>
+                      </div>
                       <button
                         type="button"
                         onClick={() =>
@@ -1311,7 +1539,7 @@ export function AdminPage() {
                             };
                           })
                         }
-                        placeholder="Ex.: Avaliação no Google • Muzambinho"
+                        placeholder="Ex.: Avaliação no Google • há 2 meses"
                         className={inputClass}
                       />
                     </div>

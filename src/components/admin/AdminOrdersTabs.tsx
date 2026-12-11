@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
-import type { SiteContent } from '../../types/siteContent';
+import type { CustomOrderItem, SiteContent } from '../../types/siteContent';
 import { WEEKDAY_NAMES_SHORT } from '../../utils/formatters';
+import { ImageUploadField } from './ImageUploadField';
 
 interface AdminOrdersTabsProps {
   activeSubTab: 'bolos' | 'docinhos' | 'categorias' | 'regras';
@@ -17,6 +18,7 @@ export function AdminOrdersTabs({ activeSubTab, orders, onChange }: AdminOrdersT
   if (activeSubTab === 'bolos') {
     return (
       <div className="space-y-8">
+        {/* Cabeçalho da seção e toggle */}
         <div className="rounded-3xl border border-[#2c1e16]/10 bg-white p-5 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -67,6 +69,14 @@ export function AdminOrdersTabs({ activeSubTab, orders, onChange }: AdminOrdersT
               className={inputClass}
             />
           </div>
+
+          <ImageUploadField
+            label="Foto de capa da categoria Bolos de Festa"
+            value={orders.cakeCoverImage ?? '/images/encomendas/bolo-festa.webp'}
+            folder="encomendas"
+            aspectHint="Quadrada ou horizontal (ex.: 800×800)"
+            onChange={(url) => onChange({ ...orders, cakeCoverImage: url })}
+          />
         </div>
 
         {/* 1º Passo: Tamanhos & Preços */}
@@ -442,6 +452,7 @@ export function AdminOrdersTabs({ activeSubTab, orders, onChange }: AdminOrdersT
                         price25: 70,
                         price50: 130,
                         price100: 230,
+                        image: '/images/produtos/brigadeiros.jpg',
                       },
                     ],
                   })
@@ -453,6 +464,14 @@ export function AdminOrdersTabs({ activeSubTab, orders, onChange }: AdminOrdersT
               </button>
             </div>
           </div>
+
+          <ImageUploadField
+            label="Foto de capa da categoria Docinhos & Pipoca"
+            value={orders.sweetsCoverImage ?? '/images/encomendas/caixa-brigadeiros.webp'}
+            folder="encomendas"
+            aspectHint="Quadrada 1:1 (ex.: 800×800)"
+            onChange={(url) => onChange({ ...orders, sweetsCoverImage: url })}
+          />
 
           <div className="space-y-4">
             {orders.partySweetTiers.map((tier, idx) => (
@@ -478,6 +497,18 @@ export function AdminOrdersTabs({ activeSubTab, orders, onChange }: AdminOrdersT
                     <span>Excluir linha</span>
                   </button>
                 </div>
+
+                <ImageUploadField
+                  label="Foto desta linha de docinhos"
+                  value={tier.image ?? '/images/produtos/brigadeiros.jpg'}
+                  folder="encomendas"
+                  aspectHint="Quadrada 1:1"
+                  onChange={(url) => {
+                    const next = [...orders.partySweetTiers];
+                    next[idx] = { ...tier, image: url };
+                    onChange({ ...orders, partySweetTiers: next });
+                  }}
+                />
 
                 <div>
                   <label className={labelClass}>Nome da linha</label>
@@ -638,12 +669,24 @@ export function AdminOrdersTabs({ activeSubTab, orders, onChange }: AdminOrdersT
               className={inputClass}
             />
           </div>
+          <ImageUploadField
+            label="Foto da Mini Pipoca Gourmet"
+            value={orders.miniPopcorn.image ?? '/images/produtos/palha-italiana.jpg'}
+            folder="encomendas"
+            aspectHint="Quadrada 1:1"
+            onChange={(url) =>
+              onChange({
+                ...orders,
+                miniPopcorn: { ...orders.miniPopcorn, image: url },
+              })
+            }
+          />
         </div>
       </div>
     );
   }
 
-  /* ---------------- ABA OUTRAS CATEGORIAS ---------------- */
+  /* ---------------- ABA OUTRAS CATEGORIAS (EDITAR / ADICIONAR / EXCLUIR) ---------------- */
   if (activeSubTab === 'categorias') {
     function moveCategory(index: number, delta: -1 | 1) {
       const targetIdx = index + delta;
@@ -662,8 +705,8 @@ export function AdminOrdersTabs({ activeSubTab, orders, onChange }: AdminOrdersT
               Tortas Inteiras, Caixas de Presente, Sazonais &amp; Outras Categorias
             </h3>
             <p className="text-xs text-[#65554a]">
-              Adicione, edite, reordene ou exclua categorias e seus sabores/tamanhos (um item por
-              linha).
+              Adicione, edite, reordene, marque se está disponível no site e gerencie as fotos,
+              descrições, preços e tamanhos de cada produto.
             </p>
           </div>
           <button
@@ -678,7 +721,17 @@ export function AdminOrdersTabs({ activeSubTab, orders, onChange }: AdminOrdersT
                     name: 'Nova Categoria',
                     description: 'Descrição breve exibida para o cliente.',
                     pickupOnly: false,
-                    items: ['Produto Exemplo 1', 'Produto Exemplo 2'],
+                    enabled: true,
+                    coverImage: '/images/encomendas/torta-morango.webp',
+                    items: ['Produto Exemplo 1'],
+                    visualItems: [
+                      {
+                        id: `item-${Date.now()}`,
+                        name: 'Produto Exemplo 1',
+                        description: 'Descrição apetitosa do produto.',
+                        image: '/images/encomendas/torta-morango.webp',
+                      },
+                    ],
                     sizes: ['Pequeno', 'Médio', 'Grande'],
                   },
                 ],
@@ -691,13 +744,42 @@ export function AdminOrdersTabs({ activeSubTab, orders, onChange }: AdminOrdersT
           </button>
         </div>
 
-        {orders.customCategories.map((cat, idx) => (
+        {orders.customCategories.map((cat, idx) => {
+          const isAvailable = cat.enabled !== false;
+          return (
           <div
             key={cat.id}
-            className="rounded-3xl border border-[#2c1e16]/10 bg-white p-5 sm:p-6 space-y-4"
+            className={`rounded-3xl border p-5 sm:p-6 space-y-4 transition ${
+              isAvailable
+                ? 'border-[#2c1e16]/10 bg-white'
+                : 'border-dashed border-[#2c1e16]/25 bg-[#faf8f5]/85'
+            }`}
           >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2c1e16]/8 pb-3">
-              <span className="text-sm font-extrabold text-[#0a5f6c]">{cat.name}</span>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className={`text-sm font-extrabold ${isAvailable ? 'text-[#0a5f6c]' : 'text-[#65554a]'}`}>
+                  {cat.name}
+                </span>
+                <label
+                  className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1 text-xs font-bold transition ${
+                    isAvailable
+                      ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                      : 'border-[#2c1e16]/15 bg-white text-[#65554a]'
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={isAvailable}
+                    onChange={(e) => {
+                      const next = [...orders.customCategories];
+                      next[idx] = { ...cat, enabled: e.target.checked };
+                      onChange({ ...orders, customCategories: next });
+                    }}
+                    className="h-3.5 w-3.5 accent-[#0a5f6c]"
+                  />
+                  <span>{isAvailable ? 'Disponível' : 'Indisponível (oculta no site)'}</span>
+                </label>
+              </div>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -778,48 +860,189 @@ export function AdminOrdersTabs({ activeSubTab, orders, onChange }: AdminOrdersT
               />
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <label className={labelClass}>Produtos / Sabores (1 por linha)</label>
-                <textarea
-                  rows={5}
-                  value={cat.items.join('\n')}
-                  onChange={(e) => {
+            <ImageUploadField
+              label="Foto de capa da categoria (aparece nas ondas e na vitrine)"
+              value={cat.coverImage ?? '/images/encomendas/torta-morango.webp'}
+              folder="encomendas"
+              aspectHint="Quadrada 1:1 (ex.: 800×800)"
+              onChange={(url) => {
+                const next = [...orders.customCategories];
+                next[idx] = { ...cat, coverImage: url };
+                onChange({ ...orders, customCategories: next });
+              }}
+            />
+
+            <div>
+              <label className={labelClass}>Tamanhos / Quantidades sugeridas (1 por linha)</label>
+              <textarea
+                rows={3}
+                value={cat.sizes.join('\n')}
+                onChange={(e) => {
+                  const next = [...orders.customCategories];
+                  next[idx] = {
+                    ...cat,
+                    sizes: e.target.value
+                      .split('\n')
+                      .map((s) => s.trim())
+                      .filter(Boolean),
+                  };
+                  onChange({ ...orders, customCategories: next });
+                }}
+                className={inputClass}
+              />
+            </div>
+
+            {/* Lista visual de produtos/sabores da categoria */}
+            <div className="border-t border-[#2c1e16]/8 pt-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h4 className="font-sans text-xs font-extrabold uppercase tracking-wider text-[#0a5f6c]">
+                    Produtos / Sabores desta categoria ({(cat.visualItems ?? []).length})
+                  </h4>
+                  <p className="text-[11px] text-[#65554a]">
+                    Cada item aparece com foto, descrição e preço (se informado) no catálogo visual.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const currentVisual: CustomOrderItem[] =
+                      cat.visualItems && cat.visualItems.length > 0
+                        ? cat.visualItems
+                        : cat.items.map((name, i) => ({
+                            id: `${cat.id}-item-${i}`,
+                            name,
+                            image: cat.coverImage || '/images/encomendas/torta-morango.webp',
+                          }));
+                    const nextVisual: CustomOrderItem[] = [
+                      ...currentVisual,
+                      {
+                        id: `item-${Date.now()}`,
+                        name: 'Novo Sabor / Produto',
+                        description: '',
+                        image: cat.coverImage || '/images/encomendas/torta-morango.webp',
+                      },
+                    ];
                     const next = [...orders.customCategories];
                     next[idx] = {
                       ...cat,
-                      items: e.target.value
-                        .split('\n')
-                        .map((s) => s.trim())
-                        .filter(Boolean),
+                      visualItems: nextVisual,
+                      items: nextVisual.map((v) => v.name),
                     };
                     onChange({ ...orders, customCategories: next });
                   }}
-                  className={inputClass}
-                />
+                  className="inline-flex items-center gap-1 rounded-full bg-[#0a5f6c] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#074953]"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>Adicionar produto</span>
+                </button>
               </div>
-              <div>
-                <label className={labelClass}>Tamanhos / Quantidades sugeridas (1 por linha)</label>
-                <textarea
-                  rows={5}
-                  value={cat.sizes.join('\n')}
-                  onChange={(e) => {
+
+              <div className="space-y-3">
+                {(cat.visualItems && cat.visualItems.length > 0
+                  ? cat.visualItems
+                  : (cat.items.map((name, i) => ({
+                      id: `${cat.id}-item-${i}`,
+                      name,
+                      description: '',
+                      image: cat.coverImage || '/images/encomendas/torta-morango.webp',
+                    })) as CustomOrderItem[])
+                ).map((item, itemIdx, list) => {
+                  const updateItem = (patch: Partial<CustomOrderItem>) => {
+                    const nextVisual = [...list];
+                    nextVisual[itemIdx] = { ...item, ...patch };
                     const next = [...orders.customCategories];
                     next[idx] = {
                       ...cat,
-                      sizes: e.target.value
-                        .split('\n')
-                        .map((s) => s.trim())
-                        .filter(Boolean),
+                      visualItems: nextVisual,
+                      items: nextVisual.map((v) => v.name),
                     };
                     onChange({ ...orders, customCategories: next });
-                  }}
-                  className={inputClass}
-                />
+                  };
+                  const removeItem = () => {
+                    const nextVisual = list.filter((v) => v.id !== item.id);
+                    const next = [...orders.customCategories];
+                    next[idx] = {
+                      ...cat,
+                      visualItems: nextVisual,
+                      items: nextVisual.map((v) => v.name),
+                    };
+                    onChange({ ...orders, customCategories: next });
+                  };
+                  return (
+                    <div
+                      key={item.id}
+                      className="rounded-2xl border border-[#2c1e16]/10 bg-[#faf8f5] p-3.5 space-y-3"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-[#0a5f6c]">
+                          Produto #{itemIdx + 1}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={removeItem}
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-red-700 hover:underline"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          <span>Remover</span>
+                        </button>
+                      </div>
+
+                      <ImageUploadField
+                        label="Foto do produto"
+                        value={item.image ?? cat.coverImage ?? '/images/encomendas/torta-morango.webp'}
+                        folder="encomendas"
+                        aspectHint="Quadrada 1:1"
+                        onChange={(url) => updateItem({ image: url })}
+                      />
+
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                        <div className="sm:col-span-2">
+                          <label className={labelClass}>Nome do produto / sabor</label>
+                          <input
+                            type="text"
+                            value={item.name}
+                            onChange={(e) => updateItem({ name: e.target.value })}
+                            className={inputClass}
+                          />
+                        </div>
+                        <div>
+                          <label className={labelClass}>Preço base R$ (opcional)</label>
+                          <input
+                            type="number"
+                            step="0.5"
+                            min={0}
+                            value={item.price ?? ''}
+                            placeholder="Sob consulta"
+                            onChange={(e) => {
+                              const raw = e.target.value.trim();
+                              updateItem({
+                                price: raw === '' ? undefined : Math.max(0, Number(raw) || 0),
+                              });
+                            }}
+                            className={inputClass}
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className={labelClass}>Descrição curta (opcional)</label>
+                        <input
+                          type="text"
+                          value={item.description ?? ''}
+                          placeholder="Ex.: Morangos frescos, creme de Ninho e camadas de Nutella..."
+                          onChange={(e) => updateItem({ description: e.target.value })}
+                          className={inputClass}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
     );
   }
